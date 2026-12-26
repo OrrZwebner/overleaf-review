@@ -79,6 +79,15 @@ def normalise(spec):
             for k in ("name", "group", "hold", "label", "note", "why"):
                 if r.get(k):
                     row[k] = r[k]
+            if r.get("layout"):
+                if r["layout"] != "columns":
+                    errs.append("%s: layout can only be 'columns'" % where)
+                row["layout"] = r["layout"]
+            for x in r.get("tables", []):
+                if not x.get("head") or any(len(w) != len(x["head"]) for w in x.get("rows", [])):
+                    errs.append("%s: every table needs a head, and rows of the same length" % where)
+            if r.get("tables"):
+                row["tables"] = r["tables"]
             rows.append(row)
         if not rows:
             errs.append("tab %r has no rows" % tid)

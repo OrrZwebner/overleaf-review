@@ -15,14 +15,16 @@ JSON (or YAML if PyYAML is installed); `assets/example_spec.json` is a complete 
 
 A row is one part: `id`, `name`, `cur` (current text), `alts` (up to three), and optionally `note` (the author's
 remark), `why` (what each version changes), `group` (puts parts on one labelled line), `hold` (why it waits) and
-`label` (in place of "Current"). **The `id` is the key of the saved answer: never rename or reuse it.**
+`label` (in place of "Current"), `layout: "columns"` (all versions side by side) and
+`tables` (`[{head, rows, caption}]`, shown under the part). **The `id` is the key of the saved answer: never rename or reuse it.**
 
 ## Opening the page
 
 **As a claude.ai artifact** (Claude Code with artifact tools; answers are saved on the page, also from a phone):
 
 1. Publish `index.html` and `data.js` as one private artifact.
-2. Declare two capabilities: `db` (saving) and `dictation` (the microphone button).
+2. Declare `{"db": {}, "dictation": {}, "ui": {"claims": ["comment"]}}`: saving, the microphone button, and no
+   built-in Comment button, so that comments are left in one place only: on the page itself.
 3. Give the author the link. In later rounds, publish only `data.js` to the same artifact.
 4. Read the answers from the collections `reviews` and `marks`, and write them to `answers.json` in the form
    below.

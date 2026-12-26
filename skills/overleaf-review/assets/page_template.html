@@ -37,6 +37,18 @@ main{padding:20px 16px 90px}
 .lead{max-width:80ch;margin:0 0 20px}
 .row{padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px}
 @media(max-width:800px){.row{grid-template-columns:minmax(0,1fr)}}
+.row.cols{grid-template-columns:minmax(0,1fr)}
+.sheet{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(290px,1fr);gap:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity}
+.sheet>div{scroll-snap-align:start;border:1px solid var(--rule);padding:12px 14px;margin:0}
+.sheet .cur{background:none;padding:0}
+.sheet .alt>b{float:none;display:block;font-size:17px;margin-bottom:4px}
+.sheet .tb.tx{font-size:19px;line-height:1.5}
+.tw{overflow-x:auto;margin:18px 0 0}
+.tw table{border-collapse:collapse;font:18px/1.45 "Libre Caslon Text",Georgia,serif;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.tw th{font-weight:400;text-align:right;vertical-align:bottom;border-bottom:1px solid var(--ink);padding:5px 12px}
+.tw td{text-align:right;padding:4px 12px;white-space:nowrap}
+.tw th:first-child,.tw td:first-child{text-align:left;padding-left:0}
+.tc{font:18px/1.45 "Libre Caslon Text",Georgia,serif;max-width:80ch;margin:6px 0 0}
 .lab{font-size:17px;color:var(--mut);margin:0 0 4px;display:block}
 .cur{background:var(--soft);padding:10px 12px}
 .tb{font:18px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -78,7 +90,7 @@ mark.mk.on{background:var(--mkon)}
 #mkb.dock{left:50%!important;top:auto!important;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%)}
 .hint{font-size:17px;color:var(--mut);margin:6px 0 0}
 label.lab{margin-top:14px}
-</style></head><body>
+</style></head><body data-uncommentable>
 <header><div><h1 id="h1"></h1><p id="sub"></p><button id="vw" class="btn" aria-pressed="false" hidden>Show LaTeX source</button><p id="sv">Connecting to saved decisions…</p><button id="dl" class="btn" hidden>Download my answers</button></div></header>
 <nav id="tabs" role="tablist" aria-label="Sections"></nav>
 <div id="subs" role="tablist" aria-label="Parts of this section"></div>
@@ -112,6 +124,15 @@ const srcName=(src)=>src==='cur'?'Current':'Proposal '+L(+src.slice(1));
 const nav=$('tabs'),subs=$('subs'),panel=$('panel');
 const last={};let cur=null;
 const nameOf=(t,r)=>r.name||String(t.rows.indexOf(r)+1);
+const tableHtml=x=>`<div class="tw"><table><thead><tr>${x.head.map(c=>`<th>${fmt(c)}</th>`).join('')}</tr></thead><tbody>${x.rows.map(w=>`<tr>${w.map(c=>`<td>${fmt(String(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${x.caption?`<p class="tc">${fmt(x.caption)}</p>`:''}`;
+function rowHtml(t,r){const id=r.id,tx=view()==='tx'?' tx':'',cols=r.layout==='columns';
+  const text=`<p class="lab">${esc(r.label||'Current')}</p><div class="cur"><div class="tb${tx}" data-r="${id}" data-src="cur"></div></div>`;
+  const note=(r.note?`<div class="note"><b>${esc(P.note_label)}</b>${esc(r.note)}</div>`:'')+'<p class="hint">Select words in any text to comment on just that part.</p>';
+  const none=r.alts.length||t.handled||r.hold?'':'<p class="holdb">No options here, only text to read. Write a comment if you want something changed.</p>';
+  const alts=r.alts.map((a,j)=>`<div class="alt" data-j="${j}"><b>${L(j)}</b><div class="tb${tx}" data-r="${id}" data-src="a${j}"></div><button class="btn acc" data-r="${id}" data-j="${j}" aria-pressed="false">Accept ${L(j)}</button></div>`).join('');
+  const rest=(r.why?`<p class="why">${esc(r.why)}</p>`:'')+(r.tables||[]).map(tableHtml).join('')+`<label class="lab" for="c-${id}">Your comment on this part</label><textarea id="c-${id}" class="cm" data-r="${id}" placeholder="Optional: what to change, or why not"></textarea><button class="btn mic" data-mic="row:${id}" aria-pressed="false">🎙 Dictate</button><p class="st" id="s-${id}"></p><div class="mks" id="mks-${id}"></div>`;
+  return cols?`<div class="row cols" data-r="${id}"><div class="sheet"><div>${text}</div>${alts}</div><div>${note}${none}${rest}</div></div>`
+    :`<div class="row" data-r="${id}"><div>${text}${note}</div><div>${r.alts.length?'<p class="lab">Proposed</p>':none}${alts}${rest}</div></div>`}
 function show(h){
   closePop();h=h||'';const[a,b]=h.split('/');
   let t=TABS.find(x=>x.id===a),r=t&&t.rows.find(x=>x.id===(b||last[t.id]));
@@ -122,7 +143,7 @@ function show(h){
   if(newTab){const G=[];for(const x of t.rows){const g=x.group||'';if(!G.length||G[G.length-1][0]!==g)G.push([g,[]]);G[G.length-1][1].push(x)}
     subs.innerHTML=t.rows.length<2?'':G.map(([g,xs])=>`<div class="sg">${g?`<span>${esc(g)}</span>`:''}<div>${xs.map(x=>`<button role="tab" data-id="${x.id}">${esc(nameOf(t,x))}</button>`).join('')}</div></div>`).join('')}
   for(const x of subs.querySelectorAll('button')){const on=x.dataset.id===id;x.setAttribute('aria-selected',on);if(on){const p=x.closest('.sg');if(p.scrollWidth>p.clientWidth)p.scrollLeft=x.offsetLeft-p.offsetLeft-60}}
-  panel.innerHTML=(t.lead?`<p class="lead">${esc(t.lead)}</p>`:'')+`<h2>${esc((r.group?r.group+' · ':'')+nameOf(t,r))}</h2>`+(r.hold?`<p class="holdb">On hold: ${esc(r.hold)}</p>`:'')+`<div class="row" data-r="${id}"><div><p class="lab">${esc(r.label||'Current')}</p><div class="cur"><div class="tb${view()==='tx'?' tx':''}" data-r="${id}" data-src="cur"></div></div>${r.note?`<div class="note"><b>${esc(P.note_label)}</b>${esc(r.note)}</div>`:''}<p class="hint">Select words in any text to comment on just that part.</p></div><div>${r.alts.length?'<p class="lab">Proposed</p>':t.handled||r.hold?'':'<p class="holdb">No options here, only text to read. Write a comment if you want something changed.</p>'}${r.alts.map((a,j)=>`<div class="alt" data-j="${j}"><b>${L(j)}</b><div class="tb${view()==='tx'?' tx':''}" data-r="${id}" data-src="a${j}"></div><button class="btn acc" data-r="${id}" data-j="${j}" aria-pressed="false">Accept ${L(j)}</button></div>`).join('')}${r.why?`<p class="why">${esc(r.why)}</p>`:''}<label class="lab" for="c-${id}">Your comment on this part</label><textarea id="c-${id}" class="cm" data-r="${id}" placeholder="Optional: what to change, or why not"></textarea><button class="btn mic" data-mic="row:${id}" aria-pressed="false">🎙 Dictate</button><p class="st" id="s-${id}"></p><div class="mks" id="mks-${id}"></div></div></div>`+`<div class="pn">${k>0?`<button class="btn go" data-id="${t.rows[k-1].id}">← ${esc(nameOf(t,t.rows[k-1]))}</button>`:'<span></span>'}${k<t.rows.length-1?`<button class="btn go" data-id="${t.rows[k+1].id}">${esc(nameOf(t,t.rows[k+1]))} →</button>`:''}</div>`;
+  panel.innerHTML=(t.lead?`<p class="lead">${esc(t.lead)}</p>`:'')+`<h2>${esc((r.group?r.group+' · ':'')+nameOf(t,r))}</h2>`+(r.hold?`<p class="holdb">On hold: ${esc(r.hold)}</p>`:'')+rowHtml(t,r)+`<div class="pn">${k>0?`<button class="btn go" data-id="${t.rows[k-1].id}">← ${esc(nameOf(t,t.rows[k-1]))}</button>`:'<span></span>'}${k<t.rows.length-1?`<button class="btn go" data-id="${t.rows[k+1].id}">${esc(nameOf(t,t.rows[k+1]))} →</button>`:''}</div>`;
   paintText(id);paint(id);syncMarks(id);micBtns();counts();
   const nh=t.id+'/'+id;if(location.hash.slice(1)!==nh)history.replaceState(null,'','#'+nh);
 }
@@ -190,9 +211,9 @@ function openPop(id){const m=M[id];if(!m)return;if(popId&&popId!==id)closePop();
   pop.innerHTML=`<p class="pq"></p><textarea id="mc-${id}" class="mc" data-m="${id}" aria-label="Your comment on this part" placeholder="What should change here?"></textarea><button class="btn mic" data-mic="mark:${id}" aria-pressed="false">🎙 Dictate</button><button class="btn done">Done</button><button class="btn del" data-m="${id}">Delete</button><p class="st" id="ms-${id}"></p>`;
   pop.querySelector('.pq').textContent='“'+m.quote+'”';const c=$('mc-'+id);c.value=m.comment||'';$('ms-'+id).textContent=m.at_saved?'Saved':db?'':'Not saved: saving is unavailable here';
   pop.hidden=false;micBtns();placePop();c.focus({preventScroll:!coarse.matches})}
-function closePop(){const id=popId;if(!id)return;if(micT==='mark:'+id&&dict)dict.stop().catch(()=>{});popId=null;pop.hidden=true;pop.innerHTML='';setActive(null);const m=M[id];if(!m)return;
+function closePop(){const id=popId;if(!id)return;const spoken=dict&&(micT==='mark:'+id||micN==='mark:'+id)?dict.stop().catch(()=>{}):null;popId=null;pop.hidden=true;pop.innerHTML='';setActive(null);const m=M[id];if(!m)return;
   if(mtimers[id]){clearTimeout(mtimers[id]);mtimers[id]=0;if((m.comment||'').trim())saveMark(id)}
-  if(!(m.comment||'').trim())delMark(id);else syncMarks(m.row)}
+  const end=()=>{if(!M[id]||popId===id)return;if(!(M[id].comment||'').trim())delMark(id);else syncMarks(m.row)};if(spoken)spoken.then(end);else end()}
 function saveMark(id){
   const m=M[id];if(!m)return;
   if(!db&&local){m.at_saved=Date.now();m.local=0;keep();const s=$('ms-'+id);if(s)s.textContent='Saved';syncMarks(m.row);counts();return}
@@ -241,17 +262,21 @@ addEventListener('hashchange',()=>show(location.hash.slice(1)));
 const vw=$('vw');if(P.latex){vw.hidden=false;vw.addEventListener('click',()=>{SRC=!SRC;vw.setAttribute('aria-pressed',SRC);vw.textContent=SRC?'Show compiled text':'Show LaTeX source';show(location.hash.slice(1))})}
 addEventListener('load',()=>{if(P.latex&&!SRC)show(location.hash.slice(1))});
 /* ---- dictation (row comments and mark comments) ---- */
-let dict=null,micT=null;
-function micBtns(){for(const b of document.querySelectorAll('.mic')){const on=b.dataset.mic===micT;b.setAttribute('aria-pressed',on);b.textContent=on?'■ Stop dictating':'🎙 Dictate'}}
+/* micT: the box that receives the words now. micN: the box waiting for the microphone. micS: the platform's state. */
+let dict=null,micT=null,micN=null,micS='idle';
+function micBtns(){for(const b of document.querySelectorAll('.mic')){const me=b.dataset.mic===(micN||micT),on=me&&(micN||micS!=='idle');b.setAttribute('aria-pressed',!!on);b.textContent=!on?'🎙 Dictate':micN||micS==='starting'?'Starting…':micS==='finishing'?'Finishing…':'■ Stop dictating'}}
 function micStatus(t,msg){const[k,id]=t.split(/:(.*)/);const s=$((k==='row'?'s-':'ms-')+id);if(s)s.textContent=msg}
 function addSpoken(t,text){const[k,id]=t.split(/:(.*)/);const c=$((k==='row'?'c-':'mc-')+id);
   if(k==='row'){const cur=c?c.value:(S[id]||{}).comment||'';const v=(cur&&!/\s$/.test(cur)?cur+' ':cur)+text.trim();S[id]=Object.assign({},S[id],{comment:v});if(c)c.value=v;clearTimeout(timers[id]);timers[id]=0;save(id)}
   else if(M[id]){const cur=c?c.value:M[id].comment||'';const v=(cur&&!/\s$/.test(cur)?cur+' ':cur)+text.trim();M[id].comment=v;if(c)c.value=v;clearTimeout(mtimers[id]);mtimers[id]=0;saveMark(id)}}
+const micWhy={not_granted:'Microphone not allowed; you can still type.',dismissed:'Press Dictate again to allow the microphone.',unavailable:'Dictation is not available here; you can still type.',rate_limited:'The microphone is busy; try again in a moment.',time_limit:'Dictation stopped after an hour; press Dictate to go on.',upstream_error:'Dictation stopped working; try again or type.'};
 document.addEventListener('click',e=>{const b=e.target.closest('.mic');if(!b||!dict)return;const t=b.dataset.mic;
-  if(micT===t){dict.stop().catch(()=>{});return}
-  const prev=micT;micT=t;micBtns();if(prev)dict.stop().catch(()=>{});
-  dict.start().catch(err=>{const r=err&&(err.reason||err.code||err.message)||'';micT=null;micBtns();micStatus(t,/not_granted/.test(r)?'Microphone not allowed; you can still type.':'Dictation did not start; try again or type.');if(/not_granted/.test(r))document.body.classList.remove('can-mic')});
-});
+  if(micN===t||(micT===t&&micS==='starting'))return;              // already opening: a second press must not cancel it
+  if(micT===t&&micS==='listening'){dict.stop().catch(()=>{});return}
+  if(micS!=='idle')dict.stop().catch(()=>{});                      // another box: its last words still go there
+  micN=t;micStatus(t,'Opening the microphone…');
+  dict.start().then(()=>{if(micN===t){micT=t;micN=null}micBtns()},err=>{if(micN===t)micN=null;else if(micT===t&&micS==='idle')micT=null;micBtns();const c=err&&err.code;if(c!=='stopped')micStatus(t,micWhy[c]||micWhy.upstream_error);if(c==='not_granted'||c==='unavailable')document.body.classList.remove('can-mic')});
+  micBtns()});
 show(location.hash.slice(1));
 const sv=$('sv');
 const to=setTimeout(()=>{if(!db)sv.textContent='Saved decisions could not be loaded yet; what you enter may not be saved.'},10000);
@@ -259,7 +284,11 @@ const to=setTimeout(()=>{if(!db)sv.textContent='Saved decisions could not be loa
   if(!dict)return;document.body.classList.add('can-mic');
   dict.onPartial(({text})=>{if(micT)micStatus(micT,'Hearing: '+text)});
   dict.onFinal(({text})=>{if(micT&&text)addSpoken(micT,text)});
-  dict.onState(({state})=>{if(state!=='listening'){micT=null;micBtns()}else micBtns()});
+  dict.onState(({state,reason})=>{micS=state;
+    if((state==='starting'||state==='listening')&&micN){micT=micN;micN=null}
+    if(state==='listening'&&micT)micStatus(micT,'Listening…');
+    if(state==='idle'){const was=micT;micT=null;if(was)micStatus(was,micWhy[reason]||'')}
+    micBtns()});
 })();
 (async()=>{try{db=await window.claude?.use?.('db')}catch{db=null}
   if(!db){clearTimeout(to);startLocal();return}
