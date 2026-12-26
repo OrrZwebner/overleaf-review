@@ -85,7 +85,7 @@ python3 skills/overleaf-review/scripts/remarks.py apply examples/lake-paper/main
 - Use `%` remarks, not Overleaf's margin comments: those do not reach Git, and a push can move or delete them.
 - Co-authors can keep editing. Claude pulls before every change and never force-pushes.
 - The review page holds your unpublished text. Keep the link private, or share it on purpose.
-- Python 3.9 or later. LaTeX is optional: with `latexmk`, Claude can also compile before it pushes.
+- Python 3.10 or later. LaTeX is optional: with `latexmk`, Claude can also compile before it pushes.
 
 ## Tests
 
