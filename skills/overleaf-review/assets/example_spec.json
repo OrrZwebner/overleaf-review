@@ -1,0 +1,28 @@
+{
+ "title": "Lake paper: proposed wording",
+ "sub": "Round 1. Accept a version, or select words to comment on them. Nothing changes in Overleaf until you accept.",
+ "note_label": "Your remark",
+ "latex": true,
+ "tabs": [
+  {"id": "intro", "name": "Introduction", "rows": [
+   {"id": "intro-gap", "name": "1 The gap",
+    "cur": "Shallow lakes warm faster than deep ones in spring, but existing forecasts treat both alike.",
+    "note": "too vague: alike in what way?",
+    "alts": ["Shallow lakes warm faster than deep ones in spring, but existing forecasts use one model for both.",
+             "Existing forecasts use one model for every lake, although shallow lakes warm faster in spring than deep ones."],
+    "why": "Both say what is alike: the model. A (recommended) changes only the end of your sentence. B starts with the gap."},
+   {"id": "intro-aim", "name": "2 The question",
+    "cur": "We ask whether surface temperature can be forecast per depth class.",
+    "note": "better than what?",
+    "alts": ["We ask whether one model per depth class forecasts surface temperature better than a single model for all lakes.",
+             "Does a separate model per depth class improve forecasts of surface temperature over a single model?"],
+    "why": "Both name the comparison. A (recommended) keeps the form of your sentence; B is a direct question."}]},
+  {"id": "method", "name": "Method", "rows": [
+   {"id": "method-data", "name": "1 The data",
+    "cur": "We use ten lakes and hold out one season per lake.",
+    "note": "say how the season is chosen",
+    "alts": ["We use ten lakes and hold out the last season of each lake.",
+             "We use ten lakes; for each lake, we hold out its last season."],
+    "why": "Both state the rule. Please check it: the paper does not say which season was held out, so \"last\" is a guess."}]}
+ ]
+}

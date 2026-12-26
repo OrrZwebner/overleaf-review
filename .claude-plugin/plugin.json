@@ -1,0 +1,7 @@
+{
+  "name": "overleaf-review",
+  "version": "1.0.0",
+  "description": "Revise a LaTeX paper in rounds: leave remarks in Overleaf, get alternative wordings on a review page, accept or comment, and only accepted text goes back to Overleaf.",
+  "author": { "name": "Orr Zwebner" },
+  "keywords": ["overleaf", "latex", "academic-writing", "paper", "revision", "review", "artifact"]
+}

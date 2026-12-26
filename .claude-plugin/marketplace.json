@@ -1,0 +1,13 @@
+{
+  "name": "overleaf-review",
+  "owner": { "name": "Orr Zwebner" },
+  "metadata": { "description": "Marketplace for the overleaf-review plugin: revise a LaTeX paper in rounds with its author in control." },
+  "plugins": [
+    {
+      "name": "overleaf-review",
+      "description": "Remarks in Overleaf, alternative wordings on a review page, and only accepted text goes back.",
+      "source": "./",
+      "strict": true
+    }
+  ]
+}

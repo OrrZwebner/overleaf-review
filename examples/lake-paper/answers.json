@@ -1,0 +1,11 @@
+{
+ "title": "Lake paper: proposed wording",
+ "reviews": [
+  {"id": "intro-gap", "row": "intro-gap", "tab": "intro", "accepted": 0, "accepted_label": "A",
+   "accepted_text": "Shallow lakes warm faster than deep ones in spring, but existing forecasts use one model for both.",
+   "comment": "", "current": "Shallow lakes warm faster than deep ones in spring, but existing forecasts treat both alike."},
+  {"id": "method-data", "row": "method-data", "tab": "method", "accepted": null, "accepted_label": null, "accepted_text": null,
+   "comment": "It was the warmest season, not the last one.", "current": "We use ten lakes and hold out one season per lake."}
+ ],
+ "marks": []
+}

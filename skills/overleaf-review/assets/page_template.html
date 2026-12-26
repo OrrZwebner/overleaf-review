@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="claude:search" content="{{SEARCH}}">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#e7ecee);--teal:light-dark(#0b5d63,#5fc0c6);--rule:light-dark(#d9dde1,#2a3538);--soft:light-dark(#f3f6f7,#152024);--mut:light-dark(#5b6470,#9aa6ab);--mk:light-dark(#ffd9a8,#6b4a1c);--mkon:light-dark(#ffb35c,#a8681a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{padding:20px 16px 12px}
+header div,main{max-width:1560px;margin:0 auto}
+h1{font:400 34px/1.15 "Libre Caslon Text",Georgia,serif;margin:0 0 6px}
+header p{margin:0;color:var(--mut);max-width:80ch;font-size:19px}
+#tabs{display:flex;gap:2px;overflow-x:auto;border-top:3px solid var(--teal);border-bottom:1px solid var(--rule);padding:0 max(8px,calc((100% - 1560px)/2));position:sticky;top:0;background:var(--bg);z-index:2}
+#tabs button{flex:none;font:600 19px Inter,sans-serif;padding:14px 14px;min-height:56px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);cursor:pointer}
+#tabs button[aria-selected=true]{color:var(--teal);border-bottom-color:var(--teal);background:var(--soft)}
+#tabs i{font:700 15px Inter,sans-serif;font-style:normal;background:#cc961e;color:#fff;padding:1px 6px;margin-left:6px;border-radius:9px}
+#subs{max-width:1560px;margin:0 auto;padding:12px 16px 0}
+.sg{display:flex;gap:10px;align-items:flex-start;margin:0 0 8px}
+.sg>div{display:flex;flex-wrap:wrap;gap:6px}
+.sg>span{font-size:17px;color:var(--mut);flex:none;width:170px;padding-top:9px}
+.sg button{flex:none;font:18px Inter,sans-serif;min-height:44px;padding:6px 16px;border:1px solid var(--rule);background:none;color:var(--ink);cursor:pointer;border-radius:22px}
+.sg button.open{border-color:#cc961e}.sg button.open::before{content:"● ";color:#cc961e}
+.sg button.ok::before{content:"✓ ";color:var(--teal);font-weight:700}
+.sg button.hold{color:var(--mut);border-style:dashed}
+.sg button[aria-selected=true]{background:var(--teal);border-color:var(--teal);color:var(--bg)}
+.sg button[aria-selected=true]::before{color:var(--bg)}
+@media(max-width:800px){.sg{overflow-x:auto}.sg>div{flex-wrap:nowrap}.sg>span{width:auto;padding-top:12px}.sg button{min-height:44px}}
+h2{font:400 28px/1.25 "Libre Caslon Text",Georgia,serif;margin:0 0 4px}
+.holdb{font-size:18px;border-left:3px solid var(--rule);padding:4px 12px;color:var(--mut);margin:0 0 10px}
+.pn{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--rule);margin-top:18px;padding-top:8px}
+button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+main{padding:20px 16px 90px}
+.lead{max-width:80ch;margin:0 0 20px}
+.row{padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px}
+@media(max-width:800px){.row{grid-template-columns:minmax(0,1fr)}}
+.lab{font-size:17px;color:var(--mut);margin:0 0 4px;display:block}
+.cur{background:var(--soft);padding:10px 12px}
+.tb{font:18px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.tb.tx{font:21px/1.6 "Libre Caslon Text",Georgia,serif;white-space:normal}
+.alt{border-left:3px solid var(--teal);padding:8px 12px;margin:0 0 10px}
+.alt>b{font-family:Inter,sans-serif;color:var(--teal);margin-right:6px;float:left}
+.alt.on{background:var(--soft)}
+.why{font-size:18px;color:var(--mut);margin:6px 0 0}
+.btn{font:600 17px Inter,sans-serif;min-height:44px;padding:4px 14px;margin:6px 6px 0 0;border:1px solid var(--teal);background:none;color:var(--teal);cursor:pointer}
+.acc[aria-pressed=true]{background:var(--teal);color:var(--bg)}
+textarea{display:block;width:100%;min-height:64px;margin-top:6px;padding:8px 10px;font:20px/1.45 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);resize:vertical}
+textarea:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.note{border-left:3px solid #cc961e;background:light-dark(#fff6df,#2a2416);padding:8px 12px;margin-top:10px;font-size:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.note b{display:block;font-size:17px;color:light-dark(#9a6f0f,#e0b552);margin-bottom:2px}
+.tx .ci{color:var(--teal)}
+.tx .td{color:#b43232;font-weight:600}
+.tx code{font:17px ui-monospace,Menlo,monospace}
+.st{font-size:17px;color:var(--mut);margin:4px 0 0;min-height:1.2em}
+#sv{font-size:18px;color:var(--mut);margin:8px 0 0}
+.mic{display:none}
+body.can-mic .mic{display:inline-block}
+.mic[aria-pressed=true]{background:#b43232;border-color:#b43232;color:#fff}
+mark.mk{background:var(--mk);color:inherit;cursor:pointer;border-radius:2px}
+mark.mk.on{background:var(--mkon)}
+.mks{margin-top:14px}
+.mks:empty{display:none}
+.mi{border:1px solid var(--rule);border-left:3px solid var(--mkon);padding:8px 10px;margin:8px 0 0}
+.mi.on{box-shadow:0 0 0 2px var(--mkon)}
+.mq{display:block;width:100%;text-align:left;font:18px/1.45 "Libre Caslon Text",Georgia,serif;background:none;border:0;color:var(--ink);padding:6px 0;min-height:44px;cursor:pointer;overflow-wrap:anywhere}
+.mq i{font:600 15px Inter,sans-serif;font-style:normal;color:var(--mut);display:block}
+#pop{position:absolute;z-index:4;width:min(500px,calc(100vw - 16px));background:var(--bg);border:1px solid var(--teal);box-shadow:0 6px 24px rgba(0,0,0,.28);padding:10px 12px}
+#pop[hidden]{display:none}
+#pop .pq{font:17px/1.4 "Libre Caslon Text",Georgia,serif;color:var(--mut);margin:0;max-height:2.8em;overflow:hidden;overflow-wrap:anywhere}
+#pop textarea{min-height:76px}
+.mq em{display:block;font:19px/1.45 Inter,sans-serif;font-style:normal;margin-top:2px;white-space:pre-wrap}
+.del[data-arm="1"]{background:#b43232;border-color:#b43232;color:#fff}
+#mkb{position:fixed;z-index:5;display:none;font:600 19px Inter,sans-serif;min-height:44px;padding:8px 16px;border:0;background:var(--teal);color:var(--bg);box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer}
+#mkb.show{display:block}
+#mkb.dock{left:50%!important;top:auto!important;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%)}
+.hint{font-size:17px;color:var(--mut);margin:6px 0 0}
+label.lab{margin-top:14px}
+</style></head><body>
+<header><div><h1 id="h1"></h1><p id="sub"></p><button id="vw" class="btn" aria-pressed="false" hidden>Show LaTeX source</button><p id="sv">Connecting to saved decisions…</p><button id="dl" class="btn" hidden>Download my answers</button></div></header>
+<nav id="tabs" role="tablist" aria-label="Sections"></nav>
+<div id="subs" role="tablist" aria-label="Parts of this section"></div>
+<main id="panel"></main>
+<button id="mkb" type="button">Comment on this</button>
+<div id="pop" role="dialog" aria-label="Comment on the marked words" hidden></div>
+<script src="data.js"></script>
+<script>
+{
+const P=Object.assign({note_label:"Author's note",latex:false,labels:{},macros:{},reviews:"reviews",marks:"marks"},(window.DATA||{}).page||{}),TABS=(window.DATA||{}).tabs||[];
+const RV=P.reviews,MK=P.marks;
+const S={},busy={},next={},timers={},M={},mbusy={},mnext={},mtimers={};let db=null,SRC=false,active=null,local=null;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L=j=>String.fromCharCode(65+j);
+const $=i=>document.getElementById(i);
+document.title=P.title||document.title;$('h1').textContent=P.title||'';$('sub').textContent=P.sub||'';
+/* ---- LaTeX to text (typeset view) ---- */
+const cite=k=>k.split(',').map(s=>{s=s.trim();const m=s.match(/^([a-z]+)-(?:etal-)?(?:([a-z]+)-)?(\d{4})/);if(!m)return s;const c=w=>w[0].toUpperCase()+w.slice(1);return /-etal-/.test(s)?`${c(m[1])} et al., ${m[3]}`:m[2]?`${c(m[1])} and ${c(m[2])}, ${m[3]}`:`${c(m[1])}, ${m[3]}`});
+function arg(s,i){if(s[i]!=='{')return null;let d=0;for(let j=i;j<s.length;j++){if(s[j]==='{')d++;else if(s[j]==='}'&&--d===0)return[s.slice(i+1,j),j+1]}return null}
+function txt(s){let o='',i=0;while(i<s.length){if(s[i]==='\\'){const m=s.slice(i).match(/^\\([a-zA-Z]+|.)/),c=m[1];let j=i+m[0].length;let opt='';if(s[j]==='['){const k=s.indexOf(']',j);if(k>0){opt=s.slice(j+1,k);j=k+1}}const a=(/^(textit|emph|textbf|texttt|citet|citep|ref|paragraph|TODO|caption|text|label)$/.test(c))?arg(s,j):null;
+if(a){const [in_,e]=a;i=e;const h=txt(in_);o+=c==='textit'||c==='emph'?`<i>${h}</i>`:c==='textbf'?`<b>${h}</b>`:c==='texttt'?`<code>${h}</code>`:c==='citet'?`<span class="ci">${esc(cite(in_).map(x=>x.replace(/, (\d{4})$/,' ($1)')).join('; '))}${opt?' '+esc(opt.replace(/\\S/,'§')):''}</span>`:c==='citep'?`<span class="ci">(${esc(cite(in_).join('; '))})</span>`:c==='ref'?esc(P.labels[in_]||'??'):c==='paragraph'?`<b>${h.replace(/\.$/,'')}.</b>`:c==='TODO'?`<span class="td">[TODO: ${h}]</span>`:c==='label'?'':h;continue}
+const sym={'%':'%','S':'§','dots':'…',',':' ','&':'&amp;','_':'_','\\':' '}[c];o+=sym!==undefined?sym:esc(m[0]);i=j;continue}
+if(s.startsWith('``',i)){o+='“';i+=2;continue}if(s.startsWith("''",i)){o+='”';i+=2;continue}if(s[i]==='~'){o+=' ';i++;continue}
+o+=esc(s[i]);i++}return o}
+function fmt(s){if(!P.latex||SRC)return esc(s);const M=[];const p=s.replace(/\$[^$]+\$/g,x=>{let m=x.slice(1,-1),h;if(!window.katex)h=esc(m);else{for(const k in P.macros)m=m.split(k).join(P.macros[k]);try{h=katex.renderToString(m,{throwOnError:false,macros:{'\\text':'\\textrm'}})}catch{h=esc(x)}}M.push(h);return '\uE000'+(M.length-1)+'\uE001'});return txt(p).replace(/\n\s*\n/g,'<br><br>').replace(/\n(?=• )/g,'<br>').replace(/--/g,'–').replace(/\uE000(\d+)\uE001/g,(_,n)=>M[+n])}
+const view=()=>P.latex&&!SRC?'tx':'src';
+/* ---- rows ---- */
+const ROWS={};for(const t of TABS)t.rows.forEach((r,i)=>{ROWS[r.id]=Object.assign({tab:t.id,idx:i},r)});
+const srcText=(rid,src)=>{const r=ROWS[rid];return !r?'':src==='cur'?r.cur:r.alts[+src.slice(1)]||''};
+const srcName=(src)=>src==='cur'?'Current':'Proposal '+L(+src.slice(1));
+const nav=$('tabs'),subs=$('subs'),panel=$('panel');
+const last={};let cur=null;
+const nameOf=(t,r)=>r.name||String(t.rows.indexOf(r)+1);
+function show(h){
+  closePop();h=h||'';const[a,b]=h.split('/');
+  let t=TABS.find(x=>x.id===a),r=t&&t.rows.find(x=>x.id===(b||last[t.id]));
+  if(!t){t=TABS.find(x=>x.rows.some(y=>y.id===a));r=t&&t.rows.find(y=>y.id===a)}
+  t=t||TABS[0];if(!t){panel.innerHTML='<p>No data: data.js is missing or empty.</p>';return}
+  r=r||t.rows[0];const newTab=!cur||cur.t!==t;cur={t,r};last[t.id]=r.id;const id=r.id,k=t.rows.indexOf(r);
+  for(const x of nav.children)x.setAttribute('aria-selected',x.dataset.id===t.id);
+  if(newTab){const G=[];for(const x of t.rows){const g=x.group||'';if(!G.length||G[G.length-1][0]!==g)G.push([g,[]]);G[G.length-1][1].push(x)}
+    subs.innerHTML=t.rows.length<2?'':G.map(([g,xs])=>`<div class="sg">${g?`<span>${esc(g)}</span>`:''}<div>${xs.map(x=>`<button role="tab" data-id="${x.id}">${esc(nameOf(t,x))}</button>`).join('')}</div></div>`).join('')}
+  for(const x of subs.querySelectorAll('button')){const on=x.dataset.id===id;x.setAttribute('aria-selected',on);if(on){const p=x.closest('.sg');if(p.scrollWidth>p.clientWidth)p.scrollLeft=x.offsetLeft-p.offsetLeft-60}}
+  panel.innerHTML=(t.lead?`<p class="lead">${esc(t.lead)}</p>`:'')+`<h2>${esc((r.group?r.group+' · ':'')+nameOf(t,r))}</h2>`+(r.hold?`<p class="holdb">On hold: ${esc(r.hold)}</p>`:'')+`<div class="row" data-r="${id}"><div><p class="lab">${esc(r.label||'Current')}</p><div class="cur"><div class="tb${view()==='tx'?' tx':''}" data-r="${id}" data-src="cur"></div></div>${r.note?`<div class="note"><b>${esc(P.note_label)}</b>${esc(r.note)}</div>`:''}<p class="hint">Select words in any text to comment on just that part.</p></div><div>${r.alts.length?'<p class="lab">Proposed</p>':t.handled||r.hold?'':'<p class="holdb">No options here, only text to read. Write a comment if you want something changed.</p>'}${r.alts.map((a,j)=>`<div class="alt" data-j="${j}"><b>${L(j)}</b><div class="tb${view()==='tx'?' tx':''}" data-r="${id}" data-src="a${j}"></div><button class="btn acc" data-r="${id}" data-j="${j}" aria-pressed="false">Accept ${L(j)}</button></div>`).join('')}${r.why?`<p class="why">${esc(r.why)}</p>`:''}<label class="lab" for="c-${id}">Your comment on this part</label><textarea id="c-${id}" class="cm" data-r="${id}" placeholder="Optional: what to change, or why not"></textarea><button class="btn mic" data-mic="row:${id}" aria-pressed="false">🎙 Dictate</button><p class="st" id="s-${id}"></p><div class="mks" id="mks-${id}"></div></div></div>`+`<div class="pn">${k>0?`<button class="btn go" data-id="${t.rows[k-1].id}">← ${esc(nameOf(t,t.rows[k-1]))}</button>`:'<span></span>'}${k<t.rows.length-1?`<button class="btn go" data-id="${t.rows[k+1].id}">${esc(nameOf(t,t.rows[k+1]))} →</button>`:''}</div>`;
+  paintText(id);paint(id);syncMarks(id);micBtns();counts();
+  const nh=t.id+'/'+id;if(location.hash.slice(1)!==nh)history.replaceState(null,'','#'+nh);
+}
+function go(id){show(cur.t.id+'/'+id);const y=subs.getBoundingClientRect().top+scrollY-nav.offsetHeight;if(scrollY>y)scrollTo(0,y)}
+function paint(id){
+  const v=S[id]||{},row=panel.querySelector(`.row[data-r="${id}"]`);if(!row)return;
+  for(const b of row.querySelectorAll('.acc')){const on=v.accepted===+b.dataset.j;b.setAttribute('aria-pressed',on);b.textContent=(on?'Accepted ':'Accept ')+L(+b.dataset.j);b.closest('.alt').classList.toggle('on',on)}
+  const c=$('c-'+id);if(c&&document.activeElement!==c&&!timers[id])c.value=v.comment||'';
+  const s=$('s-'+id);if(s&&!busy[id])s.textContent=v.at?'Saved '+new Date(v.at).toLocaleString():'';
+}
+const touched=id=>{const v=S[id];return !!(v&&(v.accepted!=null||v.comment))||Object.values(M).some(m=>m.row===id)};
+const waits=(t,r)=>!t.handled&&!r.hold&&r.alts.length>0&&!touched(r.id);
+function counts(){for(const b of nav.children){const t=TABS.find(x=>x.id===b.dataset.id),n=t.rows.filter(r=>waits(t,r)).length;b.innerHTML=esc(t.name)+(n?`<i title="waiting for you">${n}</i>`:'')}
+  if(cur)for(const b of subs.querySelectorAll('button')){const r=cur.t.rows.find(x=>x.id===b.dataset.id);b.classList.toggle('open',waits(cur.t,r));b.classList.toggle('ok',touched(r.id));b.classList.toggle('hold',!!r.hold)}}
+function reviewDoc(id,at){const v=S[id]||{},r=ROWS[id];return{tab:r.tab,row:id,accepted:v.accepted??null,accepted_label:v.accepted!=null?L(v.accepted):null,accepted_text:v.accepted!=null?r.alts[v.accepted]:null,comment:v.comment||'',current:r.cur,at}}
+function markDoc(m,at){return{tab:m.tab,row:m.row,src:m.src,alt:m.src==='cur'?null:+m.src.slice(1),src_label:srcName(m.src),quote:m.quote,start:m.start,end:m.end,view:m.view,comment:m.comment||'',text:srcText(m.row,m.src),created:m.at,at}}
+/* ---- no database: keep the answers in this browser and offer them as a file ---- */
+function answers(){return{title:P.title||'',saved:new Date().toISOString(),reviews:Object.keys(S).filter(id=>ROWS[id]&&(S[id].accepted!=null||S[id].comment)).map(id=>Object.assign({id},reviewDoc(id,S[id].at||Date.now()))),marks:Object.values(M).filter(m=>(m.comment||'').trim()).map(m=>Object.assign({id:m.id},markDoc(m,m.at_saved||m.at)))}}
+function keep(){try{localStorage.setItem(local,JSON.stringify(answers()));return true}catch{return false}}
+function startLocal(){local='wording-review:'+(P.title||location.pathname);let a=null;try{a=JSON.parse(localStorage.getItem(local)||'null')}catch{}
+  for(const x of a?.reviews||[])if(ROWS[x.id]&&!S[x.id])S[x.id]={accepted:x.accepted??null,comment:x.comment||'',at:x.at};
+  for(const x of a?.marks||[])if(ROWS[x.row]&&!M[x.id])M[x.id]={id:x.id,row:x.row,tab:x.tab,src:x.src,quote:x.quote,start:x.start,end:x.end,view:x.view,comment:x.comment,at:x.created,at_saved:x.at};
+  const ok=keep();$('sv').textContent=ok?'Saved in this browser only. When you finish, press the button and give the file to Claude.':'This browser does not save. When you finish, press the button and give the file to Claude.';$('dl').hidden=false;show(location.hash.slice(1))}
+$('dl').addEventListener('click',()=>{const b=new Blob([JSON.stringify(answers(),null,1)],{type:'application/json'}),u=URL.createObjectURL(b),x=document.createElement('a');x.href=u;x.download='answers.json';document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)});
+function save(id){
+  if(!db&&local){S[id]=Object.assign({},S[id],{at:Date.now()});keep();paint(id);counts();return}
+  if(!db){const s=$('s-'+id);if(s)s.textContent='Not saved: saving is unavailable here';return}
+  if(busy[id]){next[id]=1;return}
+  busy[id]=1;const s=$('s-'+id);if(s)s.textContent='Saving…';
+  const doc=reviewDoc(id,Date.now());
+  db.doc(RV+'/'+id).set(doc).then(()=>{S[id]=Object.assign({},S[id],{at:doc.at})},()=>{const s2=$('s-'+id);if(s2)s2.textContent='Not saved: try again'}).finally(()=>{busy[id]=0;if(next[id]){next[id]=0;save(id)}else paint(id);counts()});
+}
+/* ---- marks: text nodes, offsets, highlights ---- */
+function nodes(tb){const out=[],w=document.createTreeWalker(tb,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('.katex-mathml')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});let n;while(n=w.nextNode())out.push(n);return out}
+function plain(tb){return nodes(tb).map(n=>n.data).join('')}
+function rangeOffsets(tb,r){let acc=0,s=-1,e=-1,q='';for(const n of nodes(tb)){if(r.intersectsNode(n)){const a=n===r.startContainer?r.startOffset:0,b=n===r.endContainer?r.endOffset:n.length;if(b>a){if(s<0)s=acc+a;e=acc+b;q+=n.data.slice(a,b)}}acc+=n.length}if(s<0)return null;const lt=q.length-q.trimStart().length,rt=q.length-q.trimEnd().length;q=q.trim();if(!q)return null;return{start:s+lt,end:e-rt,quote:q}}
+function locate(text,m){if(m.view===view()&&text.slice(m.start,m.end)===m.quote)return[m.start,m.end];let best=-1,i=text.indexOf(m.quote);while(i>=0){if(best<0||Math.abs(i-m.start)<Math.abs(best-m.start))best=i;i=text.indexOf(m.quote,i+1)}return best<0?null:[best,best+m.quote.length]}
+function wrap(tb,s,e,id){let acc=0;for(const n of nodes(tb)){const ns=acc,ne=acc+n.length;acc=ne;if(ne<=s||ns>=e)continue;let t=n;const a=Math.max(s,ns)-ns,b=Math.min(e,ne)-ns;if(b<=a)continue;if(a>0)t=t.splitText(a);if(b-a<t.length)t.splitText(b-a);const mk=document.createElement('mark');mk.className='mk'+(id===active?' on':'');mk.dataset.m=id;t.parentNode.insertBefore(mk,t);mk.appendChild(t)}}
+function paintText(rid){for(const tb of panel.querySelectorAll(`.tb[data-r="${rid}"]`)){tb.innerHTML=fmt(srcText(rid,tb.dataset.src));const text=plain(tb);for(const m of Object.values(M).filter(m=>m.row===rid&&m.src===tb.dataset.src).sort((a,b)=>a.at-b.at)){const p=locate(text,m);m.hidden=!p;if(p)wrap(tb,p[0],p[1],m.id)}}}
+function syncMarks(rid){
+  const box=$('mks-'+rid);if(!box)return;
+  const list=Object.values(M).filter(m=>m.row===rid).sort((a,b)=>a.at-b.at);
+  for(const el of [...box.children])if(!M[el.dataset.m])el.remove();
+  if(list.length&&!box.querySelector('.lab'))box.insertAdjacentHTML('afterbegin','<p class="lab">Comments on marked parts</p>');
+  if(!list.length)box.innerHTML='';
+  for(const m of list){let el=box.querySelector(`.mi[data-m="${m.id}"]`);
+    if(!el){box.insertAdjacentHTML('beforeend',`<div class="mi" data-m="${m.id}"><button class="mq" data-m="${m.id}"><i></i><span></span><em></em></button></div>`);el=box.lastElementChild}
+    el.querySelector('.mq i').textContent=srcName(m.src)+(m.hidden?' · not found in this view':'');
+    el.querySelector('.mq span').textContent='“'+m.quote+'”';
+    el.querySelector('.mq em').textContent=m.comment||'';
+    el.classList.toggle('on',m.id===active);
+    if(m.id===popId){const c=$('mc-'+m.id);if(c&&document.activeElement!==c&&!mtimers[m.id])c.value=m.comment||'';
+      const s=$('ms-'+m.id);if(s&&!mbusy[m.id]&&!mtimers[m.id])s.textContent=m.at_saved?'Saved':db?'':'Not saved: saving is unavailable here'}
+  }
+  micBtns();
+}
+function setActive(id){active=id;for(const x of panel.querySelectorAll('mark.mk'))x.classList.toggle('on',x.dataset.m===id);for(const x of panel.querySelectorAll('.mi'))x.classList.toggle('on',x.dataset.m===id)}
+/* ---- the comment window: opens at the marked words, never scrolls the page away ---- */
+let popId=null;const pop=$('pop');
+function placePop(){if(!popId)return;const ms=[...panel.querySelectorAll(`mark.mk[data-m="${popId}"]`)];if(!ms.length)return;
+  const a=ms[0].getClientRects()[0]||ms[0].getBoundingClientRect(),lr=ms[ms.length-1].getClientRects(),z=lr[lr.length-1]||a,h=pop.offsetHeight,w=pop.offsetWidth,top=nav.getBoundingClientRect().bottom+4;
+  let y=a.top-h-8;if(y<top)y=z.bottom+8;
+  pop.style.top=(y+scrollY)+'px';pop.style.left=(Math.max(8,Math.min(document.documentElement.clientWidth-w-8,a.left))+scrollX)+'px'}
+function openPop(id){const m=M[id];if(!m)return;if(popId&&popId!==id)closePop();popId=id;setActive(id);
+  pop.innerHTML=`<p class="pq"></p><textarea id="mc-${id}" class="mc" data-m="${id}" aria-label="Your comment on this part" placeholder="What should change here?"></textarea><button class="btn mic" data-mic="mark:${id}" aria-pressed="false">🎙 Dictate</button><button class="btn done">Done</button><button class="btn del" data-m="${id}">Delete</button><p class="st" id="ms-${id}"></p>`;
+  pop.querySelector('.pq').textContent='“'+m.quote+'”';const c=$('mc-'+id);c.value=m.comment||'';$('ms-'+id).textContent=m.at_saved?'Saved':db?'':'Not saved: saving is unavailable here';
+  pop.hidden=false;micBtns();placePop();c.focus({preventScroll:!coarse.matches})}
+function closePop(){const id=popId;if(!id)return;if(micT==='mark:'+id&&dict)dict.stop().catch(()=>{});popId=null;pop.hidden=true;pop.innerHTML='';setActive(null);const m=M[id];if(!m)return;
+  if(mtimers[id]){clearTimeout(mtimers[id]);mtimers[id]=0;if((m.comment||'').trim())saveMark(id)}
+  if(!(m.comment||'').trim())delMark(id);else syncMarks(m.row)}
+function saveMark(id){
+  const m=M[id];if(!m)return;
+  if(!db&&local){m.at_saved=Date.now();m.local=0;keep();const s=$('ms-'+id);if(s)s.textContent='Saved';syncMarks(m.row);counts();return}
+  if(!db){const s=$('ms-'+id);if(s)s.textContent='Not saved: saving is unavailable here';return}
+  if(mbusy[id]){mnext[id]=1;return}
+  mbusy[id]=1;const s=$('ms-'+id);if(s)s.textContent='Saving…';
+  const doc=markDoc(m,Date.now());
+  db.doc(MK+'/'+id).set(doc).then(()=>{m.at_saved=doc.at;m.local=0},()=>{const s2=$('ms-'+id);if(s2)s2.textContent='Not saved: try again'}).finally(()=>{mbusy[id]=0;if(mnext[id]){mnext[id]=0;saveMark(id)}else syncMarks(m.row);counts()});
+}
+function delMark(id){const m=M[id];if(!m)return;const never=m.local&&!m.at_saved&&!mbusy[id];if(popId===id){popId=null;pop.hidden=true;pop.innerHTML=''}clearTimeout(mtimers[id]);mtimers[id]=0;delete M[id];paintText(m.row);syncMarks(m.row);counts();if(!db&&local)keep();if(db&&!never)db.doc(MK+'/'+id).delete().catch(()=>{M[id]=m;paintText(m.row);syncMarks(m.row);const s=$('s-'+m.row);if(s)s.textContent='Could not delete the marked comment; try again'})}
+/* ---- selection → "Comment on this" ---- */
+const mkb=$('mkb'),coarse=matchMedia('(pointer:coarse)');let pend=null,hideT=0;
+function readSel(){const sel=getSelection();if(!sel||sel.isCollapsed||!sel.rangeCount)return null;const r=sel.getRangeAt(0),a=r.commonAncestorContainer,el=a.nodeType===1?a:a.parentElement,tb=el&&el.closest('.tb');if(!tb||!panel.contains(tb))return null;const o=rangeOffsets(tb,r);if(!o)return null;return Object.assign(o,{row:tb.dataset.r,src:tb.dataset.src,rect:r.getBoundingClientRect()})}
+function onSel(){const p=readSel();if(p){clearTimeout(hideT);pend=p;mkb.classList.add('show');mkb.classList.toggle('dock',coarse.matches);if(!coarse.matches){const w=mkb.offsetWidth||180;mkb.style.left=Math.max(8,Math.min(innerWidth-w-8,p.rect.left+p.rect.width/2-w/2))+'px';let y=p.rect.top-52;if(y<nav.getBoundingClientRect().bottom)y=Math.min(innerHeight-52,p.rect.bottom+8);mkb.style.top=y+'px'}}else{clearTimeout(hideT);hideT=setTimeout(()=>{mkb.classList.remove('show');pend=null},400)}}
+let selT=0;document.addEventListener('selectionchange',()=>{clearTimeout(selT);selT=setTimeout(onSel,120)});
+addEventListener('scroll',()=>{if(pend&&!coarse.matches)onSel()},{passive:true});
+mkb.addEventListener('pointerdown',e=>e.preventDefault());
+mkb.addEventListener('mousedown',e=>e.preventDefault());
+mkb.addEventListener('click',()=>{const p=pend||readSel();if(!p)return;const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),r=ROWS[p.row];
+  M[id]={id,row:p.row,tab:r.tab,src:p.src,quote:p.quote,start:p.start,end:p.end,view:view(),comment:'',at:Date.now(),local:1};
+  getSelection().removeAllRanges();mkb.classList.remove('show');pend=null;active=id;
+  paintText(p.row);syncMarks(p.row);counts();openPop(id)});
+/* ---- tabs and events ---- */
+nav.innerHTML=TABS.map(t=>`<button role="tab" data-id="${esc(t.id)}">${esc(t.name)}</button>`).join('');
+nav.addEventListener('click',e=>{const b=e.target.closest('button');if(b){show(b.dataset.id);b.scrollIntoView({block:'nearest',inline:'nearest'})}});
+subs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.id)});
+panel.addEventListener('click',e=>{
+  const g=e.target.closest('.go');if(g){go(g.dataset.id);return}
+  const acc=e.target.closest('.acc');if(acc){const id=acc.dataset.r,j=+acc.dataset.j,v=Object.assign({},S[id]);v.accepted=v.accepted===j?null:j;S[id]=v;paint(id);save(id);return}
+  const mq=e.target.closest('.mq');if(mq){const id=mq.dataset.m,h=panel.querySelector(`mark.mk[data-m="${id}"]`);if(h){h.scrollIntoView({block:'center'});openPop(id)}return}
+  const mk=e.target.closest('mark.mk');if(mk&&getSelection().isCollapsed){openPop(mk.dataset.m);return}
+});
+pop.addEventListener('click',e=>{
+  if(e.target.closest('.done')){closePop();return}
+  const del=e.target.closest('.del');if(del){if(del.dataset.arm==='1'){delMark(del.dataset.m)}else{del.dataset.arm='1';del.textContent='Tap again to delete';setTimeout(()=>{if(del.isConnected){del.dataset.arm='';del.textContent='Delete'}},3000)}return}
+});
+pop.addEventListener('keydown',e=>{if(e.key==='Escape'||(e.key==='Enter'&&(e.metaKey||e.ctrlKey))){e.preventDefault();closePop()}});
+document.addEventListener('pointerdown',e=>{if(popId&&!pop.contains(e.target)&&e.target!==mkb&&!e.target.closest('mark.mk'))closePop()});
+addEventListener('resize',placePop);
+document.addEventListener('input',e=>{
+  const c=e.target.closest('.cm');if(c){const id=c.dataset.r;S[id]=Object.assign({},S[id],{comment:c.value});clearTimeout(timers[id]);const s=$('s-'+id);if(s)s.textContent='Typing…';timers[id]=setTimeout(()=>{timers[id]=0;save(id)},700);return}
+  const d=e.target.closest('.mc');if(d){const id=d.dataset.m;if(!M[id])return;M[id].comment=d.value;clearTimeout(mtimers[id]);const s=$('ms-'+id);if(s)s.textContent='Typing…';mtimers[id]=setTimeout(()=>{mtimers[id]=0;if((M[id]?.comment||'').trim())saveMark(id)},700)}
+});
+document.addEventListener('focusout',e=>{const t=e.target;if(t.classList?.contains('cm')&&timers[t.dataset.r]){clearTimeout(timers[t.dataset.r]);timers[t.dataset.r]=0;save(t.dataset.r)}if(t.classList?.contains('mc')&&mtimers[t.dataset.m]){clearTimeout(mtimers[t.dataset.m]);mtimers[t.dataset.m]=0;if((M[t.dataset.m]?.comment||'').trim())saveMark(t.dataset.m)}});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const vw=$('vw');if(P.latex){vw.hidden=false;vw.addEventListener('click',()=>{SRC=!SRC;vw.setAttribute('aria-pressed',SRC);vw.textContent=SRC?'Show compiled text':'Show LaTeX source';show(location.hash.slice(1))})}
+addEventListener('load',()=>{if(P.latex&&!SRC)show(location.hash.slice(1))});
+/* ---- dictation (row comments and mark comments) ---- */
+let dict=null,micT=null;
+function micBtns(){for(const b of document.querySelectorAll('.mic')){const on=b.dataset.mic===micT;b.setAttribute('aria-pressed',on);b.textContent=on?'■ Stop dictating':'🎙 Dictate'}}
+function micStatus(t,msg){const[k,id]=t.split(/:(.*)/);const s=$((k==='row'?'s-':'ms-')+id);if(s)s.textContent=msg}
+function addSpoken(t,text){const[k,id]=t.split(/:(.*)/);const c=$((k==='row'?'c-':'mc-')+id);
+  if(k==='row'){const cur=c?c.value:(S[id]||{}).comment||'';const v=(cur&&!/\s$/.test(cur)?cur+' ':cur)+text.trim();S[id]=Object.assign({},S[id],{comment:v});if(c)c.value=v;clearTimeout(timers[id]);timers[id]=0;save(id)}
+  else if(M[id]){const cur=c?c.value:M[id].comment||'';const v=(cur&&!/\s$/.test(cur)?cur+' ':cur)+text.trim();M[id].comment=v;if(c)c.value=v;clearTimeout(mtimers[id]);mtimers[id]=0;saveMark(id)}}
+document.addEventListener('click',e=>{const b=e.target.closest('.mic');if(!b||!dict)return;const t=b.dataset.mic;
+  if(micT===t){dict.stop().catch(()=>{});return}
+  const prev=micT;micT=t;micBtns();if(prev)dict.stop().catch(()=>{});
+  dict.start().catch(err=>{const r=err&&(err.reason||err.code||err.message)||'';micT=null;micBtns();micStatus(t,/not_granted/.test(r)?'Microphone not allowed; you can still type.':'Dictation did not start; try again or type.');if(/not_granted/.test(r))document.body.classList.remove('can-mic')});
+});
+show(location.hash.slice(1));
+const sv=$('sv');
+const to=setTimeout(()=>{if(!db)sv.textContent='Saved decisions could not be loaded yet; what you enter may not be saved.'},10000);
+(async()=>{try{dict=await window.claude?.use?.('dictation')}catch{dict=null}
+  if(!dict)return;document.body.classList.add('can-mic');
+  dict.onPartial(({text})=>{if(micT)micStatus(micT,'Hearing: '+text)});
+  dict.onFinal(({text})=>{if(micT&&text)addSpoken(micT,text)});
+  dict.onState(({state})=>{if(state!=='listening'){micT=null;micBtns()}else micBtns()});
+})();
+(async()=>{try{db=await window.claude?.use?.('db')}catch{db=null}
+  if(!db){clearTimeout(to);startLocal();return}
+  let got=0;const ok=()=>{if(++got>=1){clearTimeout(to);sv.textContent='Decisions, comments and marked parts are saved automatically.'}};
+  db.collection(RV).onSnapshot(snap=>{ok();for(const d of snap.docs){const x=d.data();if(!busy[d.id]&&!timers[d.id])S[d.id]={accepted:x.accepted??null,comment:x.comment||'',at:x.at}}for(const el of panel.querySelectorAll('.row'))paint(el.dataset.r);counts()},()=>{clearTimeout(to);sv.textContent='Saved decisions could not be loaded; reload the page.'});
+  db.collection(MK).onSnapshot(snap=>{ok();const seen=new Set(),touched=new Set();
+    for(const d of snap.docs){const x=d.data();seen.add(d.id);if(mbusy[d.id]||mtimers[d.id])continue;if(!ROWS[x.row])continue;const old=M[d.id];
+      const m={id:d.id,row:x.row,tab:x.tab,src:x.src,quote:x.quote||'',start:x.start|0,end:x.end|0,view:x.view||'tx',comment:x.comment||'',at:x.created||x.at||0,at_saved:x.at};
+      if(!old||old.comment!==m.comment||old.quote!==m.quote){touched.add(m.row);if(old&&(old.quote!==m.quote))touched.add('t:'+m.row)}if(!old){touched.add(m.row);touched.add('t:'+m.row)}M[d.id]=Object.assign(old||{},m)}
+    if(!snap.metadata||!snap.metadata.fromCache)for(const id in M)if(!seen.has(id)&&!M[id].local&&!mbusy[id]){touched.add(M[id].row);touched.add('t:'+M[id].row);delete M[id]}
+    const ks=[...touched];for(const k of ks)if(k.startsWith('t:'))paintText(k.slice(2));for(const k of ks)if(!k.startsWith('t:'))syncMarks(k);counts()},()=>{clearTimeout(to);sv.textContent='Saved marked parts could not be loaded; reload the page.'});
+})();
+}
+</script></body></html>
