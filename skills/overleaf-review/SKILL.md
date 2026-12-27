@@ -21,6 +21,10 @@ accepted text into Overleaf. Then the next round starts.
    changed; never revert or overwrite it. Never force-push.
 4. **Keep the author's words.** Change only what the remark asks for. Do not invent facts, numbers or citations;
    if a remark needs a fact you do not have, say so in the explanation and ask.
+   **Mark every new claim.** A proposal changes the wording only. If it adds anything the author did not write or
+   ask for (a reason such as "to test whether...", an interpretation, a citation, a number), start its `why` with
+   "New claim here:", quote the added words, and offer one version without them. Accepting a version whose new
+   claim was not marked is not approval of that claim.
 5. **Check a remark against the source before you follow it** when it states a fact (a number, what a cited paper
    says, how something was computed). If it is wrong, say so and propose the correct wording.
 6. **Never see the token.** The author clones the project in their own terminal. If a token appears in the chat,
