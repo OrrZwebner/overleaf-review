@@ -44,6 +44,7 @@ main{padding:20px 16px 90px}
 .sheet .alt>b{float:none;display:block;font-size:17px;margin-bottom:4px}
 .sheet .tb.tx{font-size:19px;line-height:1.5}
 .tw{overflow-x:auto;margin:18px 0 0}
+.tw td.lg{white-space:normal;text-align:left;min-width:260px;vertical-align:top}
 .tw table{border-collapse:collapse;font:18px/1.45 "Libre Caslon Text",Georgia,serif;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
 .tw th{font-weight:400;text-align:right;vertical-align:bottom;border-bottom:1px solid var(--ink);padding:5px 12px}
 .tw td{text-align:right;padding:4px 12px;white-space:nowrap}
@@ -110,8 +111,8 @@ document.title=P.title||document.title;$('h1').textContent=P.title||'';$('sub').
 /* ---- LaTeX to text (typeset view) ---- */
 const cite=k=>k.split(',').map(s=>{s=s.trim();const m=s.match(/^([a-z]+)-(?:etal-)?(?:([a-z]+)-)?(\d{4})/);if(!m)return s;const c=w=>w[0].toUpperCase()+w.slice(1);return /-etal-/.test(s)?`${c(m[1])} et al., ${m[3]}`:m[2]?`${c(m[1])} and ${c(m[2])}, ${m[3]}`:`${c(m[1])}, ${m[3]}`});
 function arg(s,i){if(s[i]!=='{')return null;let d=0;for(let j=i;j<s.length;j++){if(s[j]==='{')d++;else if(s[j]==='}'&&--d===0)return[s.slice(i+1,j),j+1]}return null}
-function txt(s){let o='',i=0;while(i<s.length){if(s[i]==='\\'){const m=s.slice(i).match(/^\\([a-zA-Z]+|.)/),c=m[1];let j=i+m[0].length;let opt='';if(s[j]==='['){const k=s.indexOf(']',j);if(k>0){opt=s.slice(j+1,k);j=k+1}}const a=(/^(textit|emph|textbf|textsc|texttt|citet|citep|ref|paragraph|TODO|caption|text|label)$/.test(c))?arg(s,j):null;
-if(a){const [in_,e]=a;i=e;const h=txt(in_);o+=c==='textit'||c==='emph'?`<i>${h}</i>`:c==='textbf'?`<b>${h}</b>`:c==='textsc'?`<span style="font-variant:small-caps">${h}</span>`:c==='texttt'?`<code>${h}</code>`:c==='citet'?`<span class="ci">${esc(cite(in_).map(x=>x.replace(/, (\d{4})$/,' ($1)')).join('; '))}${opt?' '+esc(opt.replace(/\\S/,'§')):''}</span>`:c==='citep'?`<span class="ci">(${esc(cite(in_).join('; '))})</span>`:c==='ref'?esc(P.labels[in_]||'??'):c==='paragraph'?`<b>${h.replace(/\.$/,'')}.</b>`:c==='TODO'?`<span class="td">[TODO: ${h}]</span>`:c==='label'?'':h;continue}
+function txt(s){let o='',i=0;while(i<s.length){if(s[i]==='\\'){const m=s.slice(i).match(/^\\([a-zA-Z]+|.)/),c=m[1];let j=i+m[0].length;let opt='';if(s[j]==='['){const k=s.indexOf(']',j);if(k>0){opt=s.slice(j+1,k);j=k+1}}const a=(/^(textit|emph|textbf|textsc|texttt|citet|citep|ref|paragraph|subsection|footnote|TODO|caption|text|label)$/.test(c))?arg(s,j):null;
+if(a){const [in_,e]=a;i=e;const h=txt(in_);o+=c==='textit'||c==='emph'?`<i>${h}</i>`:c==='textbf'?`<b>${h}</b>`:c==='textsc'?`<span style="font-variant:small-caps">${h}</span>`:c==='texttt'?`<code>${h}</code>`:c==='citet'?`<span class="ci">${esc(cite(in_).map(x=>x.replace(/, (\d{4})$/,' ($1)')).join('; '))}${opt?' '+esc(opt.replace(/\\S/,'§')):''}</span>`:c==='citep'?`<span class="ci">(${esc(cite(in_).join('; '))})</span>`:c==='ref'?esc(P.labels[in_]||'??'):c==='paragraph'?`<b>${h.replace(/\.$/,'')}.</b>`:c==='subsection'?`<b>${h}</b>`:c==='footnote'?`<span class="ci"> [Footnote: ${h}]</span>`:c==='TODO'?`<span class="td">[TODO: ${h}]</span>`:c==='label'?'':h;continue}
 const sym={'%':'%','S':'§','dots':'…',',':' ','&':'&amp;','_':'_','\\':' '}[c];o+=sym!==undefined?sym:esc(m[0]);i=j;continue}
 if(s.startsWith('``',i)){o+='“';i+=2;continue}if(s.startsWith("''",i)){o+='”';i+=2;continue}if(s[i]==='~'){o+=' ';i++;continue}
 o+=esc(s[i]);i++}return o}
@@ -124,7 +125,7 @@ const srcName=(src)=>src==='cur'?'Current':'Proposal '+L(+src.slice(1));
 const nav=$('tabs'),subs=$('subs'),panel=$('panel');
 const last={};let cur=null;
 const nameOf=(t,r)=>r.name||String(t.rows.indexOf(r)+1);
-const tableHtml=x=>`<div class="tw"><table><thead><tr>${x.head.map(c=>`<th>${fmt(c)}</th>`).join('')}</tr></thead><tbody>${x.rows.map(w=>`<tr>${w.map(c=>`<td>${fmt(String(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${x.caption?`<p class="tc">${fmt(x.caption)}</p>`:''}`;
+const tableHtml=x=>`<div class="tw"><table><thead><tr>${x.head.map(c=>`<th>${fmt(c)}</th>`).join('')}</tr></thead><tbody>${x.rows.map(w=>`<tr>${w.map(c=>`<td${String(c).length>40?' class="lg"':''}>${fmt(String(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${x.caption?`<p class="tc">${fmt(x.caption)}</p>`:''}`;
 function rowHtml(t,r){const id=r.id,tx=view()==='tx'?' tx':'',cols=r.layout==='columns';
   const text=`<p class="lab">${esc(r.label||'Current')}</p><div class="cur"><div class="tb${tx}" data-r="${id}" data-src="cur"></div></div>`;
   const note=(r.note?`<div class="note"><b>${esc(P.note_label)}</b>${esc(r.note)}</div>`:'')+'<p class="hint">Select words in any text to comment on just that part.</p>';
