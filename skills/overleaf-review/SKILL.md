@@ -44,6 +44,12 @@ If there is no local clone, give the author the steps in `references/connect-ove
    - **One part is one to three sentences**, with its own options and comment box. Never offer a whole paragraph
      as one part: split it, and add a part "Full text" without options that shows it in one piece.
    - Two or three real alternatives, the recommended one first, and a short reason: what each one changes.
+   - Recommend the plainest version. Authors often pass over a recommended version that carries reasons or
+     explanations they did not ask for, and take the shorter one.
+   - Before a new round on the same text, reread the earlier answers. A clause the author dropped does not come back.
+   - If the author describes a merge of two versions, build that merge first. If they dictate a sentence, use it as is.
+   - When the question is one word, show every sentence that uses it, side by side.
+   - Propose only for the sections the author named, and settle the sentences before the order of the section.
    - Quote the author's remark word for word in `note`.
    - `cur` is the current text exactly as in the file, without the remark.
 4. **Build the page:** `scripts/build_page.py build spec.json --out page`. From the second round on, add
