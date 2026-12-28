@@ -80,9 +80,14 @@ def normalise(spec):
                 if r.get(k):
                     row[k] = r[k]
             if r.get("layout"):
-                if r["layout"] != "columns":
-                    errs.append("%s: layout can only be 'columns'" % where)
+                if r["layout"] not in ("columns", "figure"):
+                    errs.append("%s: layout can only be 'columns' or 'figure'" % where)
                 row["layout"] = r["layout"]
+            for x in r.get("figs", []):
+                if not re.fullmatch(r"[\w-]+(/[\w-]+)*\.(png|svg|jpg|webp)", str(x.get("src", ""))):
+                    errs.append("%s: every figure needs a src such as figs/plot.png" % where)
+            if r.get("figs"):
+                row["figs"] = r["figs"]
             for x in r.get("tables", []):
                 if not x.get("head") or any(len(w) != len(x["head"]) for w in x.get("rows", [])):
                     errs.append("%s: every table needs a head, and rows of the same length" % where)

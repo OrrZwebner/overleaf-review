@@ -16,7 +16,7 @@ JSON (or YAML if PyYAML is installed); `assets/example_spec.json` is a complete 
 A row is one part: `id`, `name`, `cur` (current text), `alts` (up to three), and optionally `note` (the author's
 remark), `why` (what each version changes), `group` (puts parts on one labelled line), `hold` (why it waits) and
 `label` (in place of "Current"), `layout: "columns"` (all versions side by side) and
-`tables` (`[{head, rows, caption}]`, shown under the part). **The `id` is the key of the saved answer: never rename or reuse it.**
+`tables` (`[{head, rows, caption}]`, shown under the part). `figs` (`[{src, caption}]`) shows images: publish the files under the same paths, e.g. `figs/plot.png`. `layout: "figure"` shows images and tables at full width. **The `id` is the key of the saved answer: never rename or reuse it.**
 
 ## Opening the page
 

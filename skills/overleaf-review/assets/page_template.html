@@ -37,7 +37,10 @@ main{padding:20px 16px 90px}
 .lead{max-width:80ch;margin:0 0 20px}
 .row{padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px}
 @media(max-width:800px){.row{grid-template-columns:minmax(0,1fr)}}
-.row.cols{grid-template-columns:minmax(0,1fr)}
+.row.cols,.row.fig{grid-template-columns:minmax(0,1fr)}
+.fg{margin:0 0 14px;background:#fff;padding:8px}
+.fg img{display:block;width:100%;max-width:1100px;height:auto}
+.fg .tc{color:#222}
 .sheet{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(290px,1fr);gap:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity}
 .sheet>div{scroll-snap-align:start;border:1px solid var(--rule);padding:12px 14px;margin:0}
 .sheet .cur{background:none;padding:0}
@@ -131,7 +134,9 @@ function rowHtml(t,r){const id=r.id,tx=view()==='tx'?' tx':'',cols=r.layout==='c
   const note=(r.note?`<div class="note"><b>${esc(P.note_label)}</b>${esc(r.note)}</div>`:'')+'<p class="hint">Select words in any text to comment on just that part.</p>';
   const none=r.alts.length||t.handled||r.hold?'':'<p class="holdb">No options here, only text to read. Write a comment if you want something changed.</p>';
   const alts=r.alts.map((a,j)=>`<div class="alt" data-j="${j}"><b>${L(j)}</b><div class="tb${tx}" data-r="${id}" data-src="a${j}"></div><button class="btn acc" data-r="${id}" data-j="${j}" aria-pressed="false">Accept ${L(j)}</button></div>`).join('');
-  const rest=(r.why?`<p class="why">${esc(r.why)}</p>`:'')+(r.tables||[]).map(tableHtml).join('')+`<label class="lab" for="c-${id}">Your comment on this part</label><textarea id="c-${id}" class="cm" data-r="${id}" placeholder="Optional: what to change, or why not"></textarea><button class="btn mic" data-mic="row:${id}" aria-pressed="false">🎙 Dictate</button><p class="st" id="s-${id}"></p><div class="mks" id="mks-${id}"></div>`;
+  const figs=(r.figs||[]).map(x=>`<figure class="fg"><img src="${esc(x.src)}" alt="${esc(x.alt||x.caption||'Figure')}">${x.caption?`<figcaption class="tc">${fmt(x.caption)}</figcaption>`:''}</figure>`).join(''),tabs=(r.tables||[]).map(tableHtml).join(''),fg=r.layout==='figure';
+  const rest=(r.why?`<p class="why">${esc(r.why)}</p>`:'')+(fg?'':figs+tabs)+`<label class="lab" for="c-${id}">Your comment on this part</label><textarea id="c-${id}" class="cm" data-r="${id}" placeholder="Optional: what to change, or why not"></textarea><button class="btn mic" data-mic="row:${id}" aria-pressed="false">🎙 Dictate</button><p class="st" id="s-${id}"></p><div class="mks" id="mks-${id}"></div>`;
+  if(fg)return`<div class="row fig" data-r="${id}"><div>${text}</div><div>${figs}${tabs}</div><div>${note}${alts}${rest}</div></div>`;
   return cols?`<div class="row cols" data-r="${id}"><div class="sheet"><div>${text}</div>${alts}</div><div>${note}${none}${rest}</div></div>`
     :`<div class="row" data-r="${id}"><div>${text}${note}</div><div>${r.alts.length?'<p class="lab">Proposed</p>':none}${alts}${rest}</div></div>`}
 function show(h){
