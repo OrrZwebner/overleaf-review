@@ -83,6 +83,12 @@ class Page(unittest.TestCase):
             for row in tab["rows"]:
                 self.assertEqual(len(remarks.pattern(row["cur"]).findall(PAPER)), 1, row["id"])
 
+    def test_page_marks_the_changes_and_keeps_removed_words_out_of_the_text(self):
+        page = (SKILL / "assets" / "page_template.html").read_text(encoding="utf-8")
+        self.assertIn("showDiff(tb,ROWS[rid])", page)
+        self.assertIn(".rm::before{content:attr(data-t)", page)  # drawn by CSS, so saved comments keep their place
+        self.assertIn('id="df"', page)
+
     def test_long_part_is_reported(self):
         row = {"id": "a", "cur": "One.", "alts": ["One. Two. Three. Four."]}
         self.assertEqual(build_page.long_units({"tabs": [{"id": "t", "rows": [row]}]}), [("a", 4)])

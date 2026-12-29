@@ -92,10 +92,15 @@ mark.mk.on{background:var(--mkon)}
 #mkb{position:fixed;z-index:5;display:none;font:600 19px Inter,sans-serif;min-height:44px;padding:8px 16px;border:0;background:var(--teal);color:var(--bg);box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer}
 #mkb.show{display:block}
 #mkb.dock{left:50%!important;top:auto!important;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%)}
+.ad{background:light-dark(#d5efdc,#1d4a2c);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:light-dark(#1c7a3e,#6fd08f);border-radius:2px;color:inherit}
+.katex.ad{border-bottom:2px solid light-dark(#1c7a3e,#6fd08f);text-decoration:none}
+.rm{text-decoration:none;margin-right:.28em}
+.rm::before{content:attr(data-t);text-decoration:line-through;text-decoration-thickness:2px;color:light-dark(#b43232,#ff9a93);background:light-dark(#fbe4e2,#4a2020);border-radius:2px}
+.dn:empty,.nodiff .lg0{display:none}
 .hint{font-size:17px;color:var(--mut);margin:6px 0 0}
 label.lab{margin-top:14px}
 </style></head><body data-uncommentable>
-<header><div><h1 id="h1"></h1><p id="sub"></p><button id="vw" class="btn" aria-pressed="false" hidden>Show LaTeX source</button><p id="sv">Connecting to saved decisions…</p><button id="dl" class="btn" hidden>Download my answers</button></div></header>
+<header><div><h1 id="h1"></h1><p id="sub"></p><button id="vw" class="btn" aria-pressed="false" hidden>Show LaTeX source</button><button id="df" class="btn" aria-pressed="true" hidden>Hide the marked changes</button><p id="sv">Connecting to saved decisions…</p><button id="dl" class="btn" hidden>Download my answers</button></div></header>
 <nav id="tabs" role="tablist" aria-label="Sections"></nav>
 <div id="subs" role="tablist" aria-label="Parts of this section"></div>
 <main id="panel"></main>
@@ -129,16 +134,17 @@ const nav=$('tabs'),subs=$('subs'),panel=$('panel');
 const last={};let cur=null;
 const nameOf=(t,r)=>r.name||String(t.rows.indexOf(r)+1);
 const tableHtml=x=>`<div class="tw"><table><thead><tr>${x.head.map(c=>`<th>${fmt(c)}</th>`).join('')}</tr></thead><tbody>${x.rows.map(w=>`<tr>${w.map(c=>`<td${String(c).length>40?' class="lg"':''}>${fmt(String(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${x.caption?`<p class="tc">${fmt(x.caption)}</p>`:''}`;
+const legend=r=>r.alts.length&&r.diff!==false?'<p class="hint lg0"><ins class="ad">new words</ins> &nbsp; <span class="rm" data-t="removed words"></span></p>':'';
 function rowHtml(t,r){const id=r.id,tx=view()==='tx'?' tx':'',cols=r.layout==='columns';
   const text=`<p class="lab">${esc(r.label||'Current')}</p><div class="cur"><div class="tb${tx}" data-r="${id}" data-src="cur"></div></div>`;
   const note=(r.note?`<div class="note"><b>${esc(P.note_label)}</b>${esc(r.note)}</div>`:'')+'<p class="hint">Select words in any text to comment on just that part.</p>';
   const none=r.alts.length||t.handled||r.hold?'':'<p class="holdb">No options here, only text to read. Write a comment if you want something changed.</p>';
-  const alts=r.alts.map((a,j)=>`<div class="alt" data-j="${j}"><b>${L(j)}</b><div class="tb${tx}" data-r="${id}" data-src="a${j}"></div><button class="btn acc" data-r="${id}" data-j="${j}" aria-pressed="false">Accept ${L(j)}</button></div>`).join('');
+  const alts=r.alts.map((a,j)=>`<div class="alt" data-j="${j}"><b>${L(j)}</b><div class="tb${tx}" data-r="${id}" data-src="a${j}"></div><p class="hint dn" data-dn="${j}"></p><button class="btn acc" data-r="${id}" data-j="${j}" aria-pressed="false">Accept ${L(j)}</button></div>`).join('');
   const figs=(r.figs||[]).map(x=>`<figure class="fg"><img src="${esc(x.src)}" alt="${esc(x.alt||x.caption||'Figure')}">${x.caption?`<figcaption class="tc">${fmt(x.caption)}</figcaption>`:''}</figure>`).join(''),tabs=(r.tables||[]).map(tableHtml).join(''),fg=r.layout==='figure';
   const rest=(r.why?`<p class="why">${esc(r.why)}</p>`:'')+(fg?'':figs+tabs)+`<label class="lab" for="c-${id}">Your comment on this part</label><textarea id="c-${id}" class="cm" data-r="${id}" placeholder="Optional: what to change, or why not"></textarea><button class="btn mic" data-mic="row:${id}" aria-pressed="false">🎙 Dictate</button><p class="st" id="s-${id}"></p><div class="mks" id="mks-${id}"></div>`;
   if(fg)return`<div class="row fig" data-r="${id}"><div>${text}</div><div>${figs}${tabs}</div><div>${note}${alts}${rest}</div></div>`;
-  return cols?`<div class="row cols" data-r="${id}"><div class="sheet"><div>${text}</div>${alts}</div><div>${note}${none}${rest}</div></div>`
-    :`<div class="row" data-r="${id}"><div>${text}${note}</div><div>${r.alts.length?'<p class="lab">Proposed</p>':none}${alts}${rest}</div></div>`}
+  return cols?`<div class="row cols" data-r="${id}"><div class="sheet"><div>${text}</div>${alts}</div><div>${legend(r)}${note}${none}${rest}</div></div>`
+    :`<div class="row" data-r="${id}"><div>${text}${note}</div><div>${r.alts.length?'<p class="lab">Proposed</p>'+legend(r):none}${alts}${rest}</div></div>`}
 function show(h){
   closePop();h=h||'';const[a,b]=h.split('/');
   let t=TABS.find(x=>x.id===a),r=t&&t.rows.find(x=>x.id===(b||last[t.id]));
@@ -188,7 +194,34 @@ function plain(tb){return nodes(tb).map(n=>n.data).join('')}
 function rangeOffsets(tb,r){let acc=0,s=-1,e=-1,q='';for(const n of nodes(tb)){if(r.intersectsNode(n)){const a=n===r.startContainer?r.startOffset:0,b=n===r.endContainer?r.endOffset:n.length;if(b>a){if(s<0)s=acc+a;e=acc+b;q+=n.data.slice(a,b)}}acc+=n.length}if(s<0)return null;const lt=q.length-q.trimStart().length,rt=q.length-q.trimEnd().length;q=q.trim();if(!q)return null;return{start:s+lt,end:e-rt,quote:q}}
 function locate(text,m){if(m.view===view()&&text.slice(m.start,m.end)===m.quote)return[m.start,m.end];let best=-1,i=text.indexOf(m.quote);while(i>=0){if(best<0||Math.abs(i-m.start)<Math.abs(best-m.start))best=i;i=text.indexOf(m.quote,i+1)}return best<0?null:[best,best+m.quote.length]}
 function wrap(tb,s,e,id){let acc=0;for(const n of nodes(tb)){const ns=acc,ne=acc+n.length;acc=ne;if(ne<=s||ns>=e)continue;let t=n;const a=Math.max(s,ns)-ns,b=Math.min(e,ne)-ns;if(b<=a)continue;if(a>0)t=t.splitText(a);if(b-a<t.length)t.splitText(b-a);const mk=document.createElement('mark');mk.className='mk'+(id===active?' on':'');mk.dataset.m=id;t.parentNode.insertBefore(mk,t);mk.appendChild(t)}}
-function paintText(rid){for(const tb of panel.querySelectorAll(`.tb[data-r="${rid}"]`)){tb.innerHTML=fmt(srcText(rid,tb.dataset.src));const text=plain(tb);for(const m of Object.values(M).filter(m=>m.row===rid&&m.src===tb.dataset.src).sort((a,b)=>a.at-b.at)){const p=locate(text,m);m.hidden=!p;if(p)wrap(tb,p[0],p[1],m.id)}}}
+/* ---- what changed: words of a proposal compared with the current text ----
+   Removed words are drawn by CSS (attr), so they are not text: offsets and quotes of the marks stay the same. */
+let DIFF=true;
+function toks(tb){const out=[],w=document.createTreeWalker(tb,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeType===1?(n.classList.contains('katex')?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP):n.parentElement.closest('.katex')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});let n;
+  while(n=w.nextNode()){if(n.nodeType===1){out.push({t:(n.querySelector('.katex-html')||n).textContent.replace(/\u200b/g,''),el:n});continue}
+    for(const m of n.data.matchAll(/[\p{L}\p{N}\\]+(?:['’.\-][\p{L}\p{N}]+)*|\S/gu))out.push({t:m[0],n,a:m.index,b:m.index+m[0].length,sp:m.index===0||/\s/.test(n.data[m.index-1])})}
+  return out}
+function cmp(A,B){const n=A.length,m=B.length,W=m+1,D=new Uint16Array((n+1)*W);
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)D[i*W+j]=A[i].t===B[j].t?D[(i+1)*W+j+1]+1:Math.max(D[(i+1)*W+j],D[i*W+j+1]);
+  const ops=[];let i=0,j=0;while(i<n||j<m){if(i<n&&j<m&&A[i].t===B[j].t){ops.push(['=',i++,j++])}else if(i<n&&(j>=m||D[(i+1)*W+j]>=D[i*W+j+1]))ops.push(['-',i++,j]);else ops.push(['+',i,j++])}
+  const R=[];for(const o of ops){const k=o[0]==='='?'=':'x',l=R[R.length-1];if(l&&l.k===k)l.o.push(o);else R.push({k,o:[o]})}
+  for(let q=1;q<R.length-1;q++)if(R[q].k==='='&&R[q].o.length===1&&R[q-1].o.length+R[q+1].o.length>3)R[q].o=[['-',R[q].o[0][1],R[q].o[0][2]],['+',R[q].o[0][1]+1,R[q].o[0][2]]];
+  return{ops:R.flatMap(x=>x.o),same:D[0]}}
+const joinT=a=>a.map((x,k)=>(k&&x.sp!==false&&!/^[,.;:!?)\]’”]$/.test(x.t)&&!/^[(\[“]$/.test(a[k-1].t)?' ':'')+x.t).join('');
+function showDiff(tb,r){const j=tb.dataset.src.slice(1),dn=panel.querySelector(`.dn[data-dn="${j}"]`);if(dn)dn.textContent='';if(!DIFF||r.diff===false)return;
+  const base=document.createElement('div');base.innerHTML=fmt(r.cur);const A=toks(base),B=toks(tb);if(!A.length||!B.length||A.length*B.length>4e6)return;
+  const{ops,same}=cmp(A,B);if(same===A.length&&same===B.length){if(dn)dn.textContent='The words are the same as in the current text.';return}
+  if(same<.6*B.length){if(dn)dn.textContent='Mostly new wording, so the changes are not marked.';return}
+  const add=new Set(),rm={};let pos=null;                          // rm[k]: removed words shown before token k of the proposal
+  for(const[o,i,k]of ops){if(o==='='){pos=null;continue}if(o==='+'){add.add(k);if(pos===null)pos=k;continue}if(pos===null)pos=k;(rm[pos]=rm[pos]||[]).push(A[i])}
+  const del=l=>{const s=document.createElement('span');s.className='rm';s.dataset.t=joinT(l);s.setAttribute('aria-label','removed: '+s.dataset.t);return s};
+  if(rm[B.length])tb.appendChild(document.createTextNode('')),tb.appendChild(del(rm[B.length]));
+  for(let k=B.length-1;k>=0;k--){let at=null;const e=B[k];
+    if(add.has(k)){if(e.el){e.el.classList.add('ad');at=e.el}
+      else{let s=k;while(s>0&&add.has(s-1)&&B[s-1].n===e.n&&!rm[s])s--;const x=e.n;x.splitText(e.b);const y=x.splitText(B[s].a),w=document.createElement('ins');w.className='ad';y.parentNode.insertBefore(w,y);w.appendChild(y);at=w;k=s}}
+    if(rm[k]){if(!at)at=e.el||(e.a>0?e.n.splitText(e.a):e.n);at.parentNode.insertBefore(del(rm[k]),at)}}
+}
+function paintText(rid){for(const tb of panel.querySelectorAll(`.tb[data-r="${rid}"]`)){tb.innerHTML=fmt(srcText(rid,tb.dataset.src));if(tb.dataset.src!=='cur')showDiff(tb,ROWS[rid]);const text=plain(tb);for(const m of Object.values(M).filter(m=>m.row===rid&&m.src===tb.dataset.src).sort((a,b)=>a.at-b.at)){const p=locate(text,m);m.hidden=!p;if(p)wrap(tb,p[0],p[1],m.id)}}}
 function syncMarks(rid){
   const box=$('mks-'+rid);if(!box)return;
   const list=Object.values(M).filter(m=>m.row===rid).sort((a,b)=>a.at-b.at);
@@ -266,6 +299,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('focusout',e=>{const t=e.target;if(t.classList?.contains('cm')&&timers[t.dataset.r]){clearTimeout(timers[t.dataset.r]);timers[t.dataset.r]=0;save(t.dataset.r)}if(t.classList?.contains('mc')&&mtimers[t.dataset.m]){clearTimeout(mtimers[t.dataset.m]);mtimers[t.dataset.m]=0;if((M[t.dataset.m]?.comment||'').trim())saveMark(t.dataset.m)}});
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 const vw=$('vw');if(P.latex){vw.hidden=false;vw.addEventListener('click',()=>{SRC=!SRC;vw.setAttribute('aria-pressed',SRC);vw.textContent=SRC?'Show compiled text':'Show LaTeX source';show(location.hash.slice(1))})}
+const df=$('df');df.hidden=false;df.addEventListener('click',()=>{DIFF=!DIFF;df.setAttribute('aria-pressed',DIFF);df.textContent=DIFF?'Hide the marked changes':'Mark the changes';document.body.classList.toggle('nodiff',!DIFF);show(location.hash.slice(1))});
 addEventListener('load',()=>{if(P.latex&&!SRC)show(location.hash.slice(1))});
 /* ---- dictation (row comments and mark comments) ---- */
 /* micT: the box that receives the words now. micN: the box waiting for the microphone. micS: the platform's state. */

@@ -3,7 +3,7 @@
 Revise a LaTeX paper with Claude, and stay in control of every sentence.
 
 You leave remarks in Overleaf. Claude proposes alternative wordings on a review page. You accept one, or say what
-to change. Only what you accept goes back into Overleaf.
+to change. Only what you accept goes back into Overleaf. Every alternative shows what changed: new words are underlined, removed words are struck through.
 
 ![Demo: remarks in the paper, alternative wordings on a page, one accepted, one commented on, and the changed paper](docs/demo.gif)
 
