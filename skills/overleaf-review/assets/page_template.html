@@ -19,6 +19,7 @@ header p{margin:0;color:var(--mut);max-width:80ch;font-size:19px}
 #tabs button[aria-selected=true]{color:var(--teal);border-bottom-color:var(--teal);background:var(--soft)}
 #tabs i{font:700 15px Inter,sans-serif;font-style:normal;background:#cc961e;color:#fff;padding:1px 6px;margin-left:6px;border-radius:9px}
 #subs{max-width:1560px;margin:0 auto;padding:12px 16px 0}
+#subs.many .sg button{font-size:14px;padding:3px 10px;min-height:0;margin:0 0 2px}
 .sg{display:flex;gap:10px;align-items:flex-start;margin:0 0 8px}
 .sg>div{display:flex;flex-wrap:wrap;gap:6px}
 .sg>span{font-size:17px;color:var(--mut);flex:none;width:170px;padding-top:9px}
@@ -46,12 +47,22 @@ main{padding:20px 16px 90px}
 .sheet .cur{background:none;padding:0}
 .sheet .alt>b{float:none;display:block;font-size:17px;margin-bottom:4px}
 .sheet .tb.tx{font-size:19px;line-height:1.5}
+.pls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px;margin:0 0 18px}
+.pl{border:1px solid var(--rule);border-top:3px solid var(--rule);padding:10px 14px}
+.pl.shorter,.pl.goes{border-top-color:var(--teal)}
+.pl .tb.tx{font-size:19px;line-height:1.5}
+.pl .lab b{color:var(--ink)}
+.sm{background:light-dark(#d6e6fb,#1f3a5c);color:inherit}
+.sv{font:600 17px Inter,sans-serif;color:var(--teal);margin:0 0 4px}
+.sum{font:600 19px Inter,sans-serif;margin:0 0 14px}
 .tw{overflow-x:auto;margin:18px 0 0}
 .tw td.lg{white-space:normal;text-align:left;min-width:260px;vertical-align:top}
 .tw table{border-collapse:collapse;font:18px/1.45 "Libre Caslon Text",Georgia,serif;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
 .tw th{font-weight:400;text-align:right;vertical-align:bottom;border-bottom:1px solid var(--ink);padding:5px 12px}
 .tw td{text-align:right;padding:4px 12px;white-space:nowrap}
 .tw th:first-child,.tw td:first-child{text-align:left;padding-left:0}
+.tw table.eq{table-layout:fixed;width:100%}.tw .eq th,.tw .eq td{text-align:left;white-space:normal;vertical-align:top;overflow-wrap:anywhere;padding-left:0;padding-right:24px}
+@media(max-width:800px){.tw table.eq{min-width:560px}}
 .tc{font:18px/1.45 "Libre Caslon Text",Georgia,serif;max-width:80ch;margin:6px 0 0}
 .lab{font-size:17px;color:var(--mut);margin:0 0 4px;display:block}
 .cur{background:var(--soft);padding:10px 12px}
@@ -128,23 +139,32 @@ function fmt(s){if(!P.latex||SRC)return esc(s);const M=[];const p=s.replace(/\$[
 const view=()=>P.latex&&!SRC?'tx':'src';
 /* ---- rows ---- */
 const ROWS={};for(const t of TABS)t.rows.forEach((r,i)=>{ROWS[r.id]=Object.assign({tab:t.id,idx:i},r)});
-const srcText=(rid,src)=>{const r=ROWS[rid];return !r?'':src==='cur'?r.cur:r.alts[+src.slice(1)]||''};
-const srcName=(src)=>src==='cur'?'Current':'Proposal '+L(+src.slice(1));
+const srcText=(rid,src)=>{const r=ROWS[rid];return !r?'':src==='cur'?r.cur:src[0]==='p'?((r.places||[])[+src.slice(1)]||{}).text||'':r.alts[+src.slice(1)]||''};
+const CH=!!P.changes; // a record of changes already made: Before/After, nothing to accept
+const srcName=(src,r)=>src[0]==='p'?((r&&r.places||[])[+src.slice(1)]||{}).where||'Place '+(+src.slice(1)+1):CH?(src==='cur'?'Before':'After'):src==='cur'?'Current':'Proposal '+L(+src.slice(1));
 const nav=$('tabs'),subs=$('subs'),panel=$('panel');
 const last={};let cur=null;
 const nameOf=(t,r)=>r.name||String(t.rows.indexOf(r)+1);
-const tableHtml=x=>`<div class="tw"><table><thead><tr>${x.head.map(c=>`<th>${fmt(c)}</th>`).join('')}</tr></thead><tbody>${x.rows.map(w=>`<tr>${w.map(c=>`<td${String(c).length>40?' class="lg"':''}>${fmt(String(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${x.caption?`<p class="tc">${fmt(x.caption)}</p>`:''}`;
+const allText=x=>x.rows.length&&x.head.every((_,i)=>x.rows.some(w=>String(w[i]).length>40));
+const tableHtml=x=>`<div class="tw"><table${allText(x)?' class="eq"':''}><thead><tr>${x.head.map(c=>`<th>${fmt(c)}</th>`).join('')}</tr></thead><tbody>${x.rows.map(w=>`<tr>${w.map(c=>`<td${String(c).length>40?' class="lg"':''}>${fmt(String(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${x.caption?`<p class="tc">${fmt(x.caption)}</p>`:''}`;
 const legend=r=>r.alts.length&&r.diff!==false?'<p class="hint lg0"><ins class="ad">new words</ins> &nbsp; <span class="rm" data-t="removed words"></span></p>':'';
-function rowHtml(t,r){const id=r.id,tx=view()==='tx'?' tx':'',cols=r.layout==='columns';
-  const text=`<p class="lab">${esc(r.label||'Current')}</p><div class="cur"><div class="tb${tx}" data-r="${id}" data-src="cur"></div></div>`;
+/* places: every spot of the paper that says the same, side by side; saves: lines saved per proposal */
+const ROLE={stays:'stays as it is',shorter:'gets shorter',goes:'goes'};
+const nl=n=>n===1?'1 line':n+' lines';
+const placesHtml=(r,tx)=>r.places?`<p class="lab">The same point in ${r.places.length} places. ${r.same?'<span class="sm">Repeated words</span>':''}</p><div class="pls">${r.places.map((x,k)=>`<div class="pl ${esc(x.role||'')}"><p class="lab"><b>${esc(x.where)}</b>${x.role?' · '+ROLE[x.role]:''}</p><div class="tb${tx}" data-r="${r.id}" data-src="p${k}"></div></div>`).join('')}</div>`:'';
+const sumHtml=t=>!t.handled&&t.rows.some(r=>r.saves)?'<p class="sum" id="sum"></p>':'';
+function paintSum(){const el=$('sum');if(!el||!cur)return;let n=0,k=0;for(const r of cur.t.rows){const a=(S[r.id]||{}).accepted;if(r.saves&&a!=null&&r.saves[a]!=null){n+=r.saves[a];k++}}el.textContent=`Accepted so far: about ${nl(n)} saved in ${k===1?'1 part':k+' parts'}`}
+function rowHtml(t,r){return placesHtml(r,view()==='tx'?' tx':'')+rowBody(t,r)}
+function rowBody(t,r){const id=r.id,tx=view()==='tx'?' tx':'',cols=r.layout==='columns';
+  const text=`<p class="lab">${esc(r.label||(CH?'Before':'Current'))}</p><div class="cur"><div class="tb${tx}" data-r="${id}" data-src="cur"></div></div>`;
   const note=(r.note?`<div class="note"><b>${esc(P.note_label)}</b>${esc(r.note)}</div>`:'')+'<p class="hint">Select words in any text to comment on just that part.</p>';
-  const none=r.alts.length||t.handled||r.hold?'':'<p class="holdb">No options here, only text to read. Write a comment if you want something changed.</p>';
-  const alts=r.alts.map((a,j)=>`<div class="alt" data-j="${j}"><b>${L(j)}</b><div class="tb${tx}" data-r="${id}" data-src="a${j}"></div><p class="hint dn" data-dn="${j}"></p><button class="btn acc" data-r="${id}" data-j="${j}" aria-pressed="false">Accept ${L(j)}</button></div>`).join('');
+  const none=CH||r.alts.length||t.handled||r.hold?'':'<p class="holdb">No options here, only text to read. Write a comment if you want something changed.</p>';
+  const alts=r.alts.map((a,j)=>`<div class="alt" data-j="${j}">${r.saves&&r.saves[j]!=null?`<p class="sv">${r.saves[j]>0?'Saves '+nl(r.saves[j]):'Saves no line by itself'}</p>`:''}${CH?'':`<b>${L(j)}</b>`}<div class="tb${tx}" data-r="${id}" data-src="a${j}"></div><p class="hint dn" data-dn="${j}"></p>${CH?'':`<button class="btn acc" data-r="${id}" data-j="${j}" aria-pressed="false">Accept ${L(j)}</button>`}</div>`).join('');
   const figs=(r.figs||[]).map(x=>`<figure class="fg"><img src="${esc(x.src)}" alt="${esc(x.alt||x.caption||'Figure')}">${x.caption?`<figcaption class="tc">${fmt(x.caption)}</figcaption>`:''}</figure>`).join(''),tabs=(r.tables||[]).map(tableHtml).join(''),fg=r.layout==='figure';
   const rest=(r.why?`<p class="why">${esc(r.why)}</p>`:'')+(fg?'':figs+tabs)+`<label class="lab" for="c-${id}">Your comment on this part</label><textarea id="c-${id}" class="cm" data-r="${id}" placeholder="Optional: what to change, or why not"></textarea><button class="btn mic" data-mic="row:${id}" aria-pressed="false">🎙 Dictate</button><p class="st" id="s-${id}"></p><div class="mks" id="mks-${id}"></div>`;
   if(fg)return`<div class="row fig" data-r="${id}"><div>${text}</div><div>${figs}${tabs}</div><div>${note}${alts}${rest}</div></div>`;
   return cols?`<div class="row cols" data-r="${id}"><div class="sheet"><div>${text}</div>${alts}</div><div>${legend(r)}${note}${none}${rest}</div></div>`
-    :`<div class="row" data-r="${id}"><div>${text}${note}</div><div>${r.alts.length?'<p class="lab">Proposed</p>'+legend(r):none}${alts}${rest}</div></div>`}
+    :`<div class="row" data-r="${id}"><div>${text}${note}</div><div>${r.alts.length?`<p class="lab">${CH?'After':'Proposed'}</p>`+legend(r):none}${alts}${rest}</div></div>`}
 function show(h){
   closePop();h=h||'';const[a,b]=h.split('/');
   let t=TABS.find(x=>x.id===a),r=t&&t.rows.find(x=>x.id===(b||last[t.id]));
@@ -152,26 +172,27 @@ function show(h){
   t=t||TABS[0];if(!t){panel.innerHTML='<p>No data: data.js is missing or empty.</p>';return}
   r=r||t.rows[0];const newTab=!cur||cur.t!==t;cur={t,r};last[t.id]=r.id;const id=r.id,k=t.rows.indexOf(r);
   for(const x of nav.children)x.setAttribute('aria-selected',x.dataset.id===t.id);
-  if(newTab){const G=[];for(const x of t.rows){const g=x.group||'';if(!G.length||G[G.length-1][0]!==g)G.push([g,[]]);G[G.length-1][1].push(x)}
+  if(newTab){subs.classList.toggle('many',t.rows.length>20);const G=[];for(const x of t.rows){const g=x.group||'';if(!G.length||G[G.length-1][0]!==g)G.push([g,[]]);G[G.length-1][1].push(x)}
     subs.innerHTML=t.rows.length<2?'':G.map(([g,xs])=>`<div class="sg">${g?`<span>${esc(g)}</span>`:''}<div>${xs.map(x=>`<button role="tab" data-id="${x.id}">${esc(nameOf(t,x))}</button>`).join('')}</div></div>`).join('')}
   for(const x of subs.querySelectorAll('button')){const on=x.dataset.id===id;x.setAttribute('aria-selected',on);if(on){const p=x.closest('.sg');if(p.scrollWidth>p.clientWidth)p.scrollLeft=x.offsetLeft-p.offsetLeft-60}}
-  panel.innerHTML=(t.lead?`<p class="lead">${esc(t.lead)}</p>`:'')+`<h2>${esc((r.group?r.group+' · ':'')+nameOf(t,r))}</h2>`+(r.hold?`<p class="holdb">On hold: ${esc(r.hold)}</p>`:'')+rowHtml(t,r)+`<div class="pn">${k>0?`<button class="btn go" data-id="${t.rows[k-1].id}">← ${esc(nameOf(t,t.rows[k-1]))}</button>`:'<span></span>'}${k<t.rows.length-1?`<button class="btn go" data-id="${t.rows[k+1].id}">${esc(nameOf(t,t.rows[k+1]))} →</button>`:''}</div>`;
+  panel.innerHTML=(t.lead?`<p class="lead">${esc(t.lead)}</p>`:'')+sumHtml(t)+`<h2>${esc((r.group?r.group+' · ':'')+nameOf(t,r))}</h2>`+(r.hold?`<p class="holdb">On hold: ${esc(r.hold)}</p>`:'')+rowHtml(t,r)+`<div class="pn">${k>0?`<button class="btn go" data-id="${t.rows[k-1].id}">← ${esc(nameOf(t,t.rows[k-1]))}</button>`:'<span></span>'}${k<t.rows.length-1?`<button class="btn go" data-id="${t.rows[k+1].id}">${esc(nameOf(t,t.rows[k+1]))} →</button>`:''}</div>`;
   paintText(id);paint(id);syncMarks(id);micBtns();counts();
   const nh=t.id+'/'+id;if(location.hash.slice(1)!==nh)history.replaceState(null,'','#'+nh);
 }
-function go(id){show(cur.t.id+'/'+id);const y=subs.getBoundingClientRect().top+scrollY-nav.offsetHeight;if(scrollY>y)scrollTo(0,y)}
+function go(id,step){show(cur.t.id+'/'+id);const top=step&&cur.t.rows.length>20?panel.querySelector('h2'):subs,y=top.getBoundingClientRect().top+scrollY-nav.offsetHeight-(top===subs?0:8);if(scrollY>y||top!==subs)scrollTo(0,y)}
 function paint(id){
+  paintSum();
   const v=S[id]||{},row=panel.querySelector(`.row[data-r="${id}"]`);if(!row)return;
   for(const b of row.querySelectorAll('.acc')){const on=v.accepted===+b.dataset.j;b.setAttribute('aria-pressed',on);b.textContent=(on?'Accepted ':'Accept ')+L(+b.dataset.j);b.closest('.alt').classList.toggle('on',on)}
   const c=$('c-'+id);if(c&&document.activeElement!==c&&!timers[id])c.value=v.comment||'';
   const s=$('s-'+id);if(s&&!busy[id])s.textContent=v.at?'Saved '+new Date(v.at).toLocaleString():'';
 }
 const touched=id=>{const v=S[id];return !!(v&&(v.accepted!=null||v.comment))||Object.values(M).some(m=>m.row===id)};
-const waits=(t,r)=>!t.handled&&!r.hold&&r.alts.length>0&&!touched(r.id);
+const waits=(t,r)=>!CH&&!t.handled&&!r.hold&&r.alts.length>0&&!touched(r.id);
 function counts(){for(const b of nav.children){const t=TABS.find(x=>x.id===b.dataset.id),n=t.rows.filter(r=>waits(t,r)).length;b.innerHTML=esc(t.name)+(n?`<i title="waiting for you">${n}</i>`:'')}
   if(cur)for(const b of subs.querySelectorAll('button')){const r=cur.t.rows.find(x=>x.id===b.dataset.id);b.classList.toggle('open',waits(cur.t,r));b.classList.toggle('ok',touched(r.id));b.classList.toggle('hold',!!r.hold)}}
 function reviewDoc(id,at){const v=S[id]||{},r=ROWS[id];return{tab:r.tab,row:id,accepted:v.accepted??null,accepted_label:v.accepted!=null?L(v.accepted):null,accepted_text:v.accepted!=null?r.alts[v.accepted]:null,comment:v.comment||'',current:r.cur,at}}
-function markDoc(m,at){return{tab:m.tab,row:m.row,src:m.src,alt:m.src==='cur'?null:+m.src.slice(1),src_label:srcName(m.src),quote:m.quote,start:m.start,end:m.end,view:m.view,comment:m.comment||'',text:srcText(m.row,m.src),created:m.at,at}}
+function markDoc(m,at){return{tab:m.tab,row:m.row,src:m.src,alt:m.src[0]==='a'?+m.src.slice(1):null,src_label:srcName(m.src,ROWS[m.row]),quote:m.quote,start:m.start,end:m.end,view:m.view,comment:m.comment||'',text:srcText(m.row,m.src),created:m.at,at}}
 /* ---- no database: keep the answers in this browser and offer them as a file ---- */
 function answers(){return{title:P.title||'',saved:new Date().toISOString(),reviews:Object.keys(S).filter(id=>ROWS[id]&&(S[id].accepted!=null||S[id].comment)).map(id=>Object.assign({id},reviewDoc(id,S[id].at||Date.now()))),marks:Object.values(M).filter(m=>(m.comment||'').trim()).map(m=>Object.assign({id:m.id},markDoc(m,m.at_saved||m.at)))}}
 function keep(){try{localStorage.setItem(local,JSON.stringify(answers()));return true}catch{return false}}
@@ -193,7 +214,7 @@ function nodes(tb){const out=[],w=document.createTreeWalker(tb,NodeFilter.SHOW_T
 function plain(tb){return nodes(tb).map(n=>n.data).join('')}
 function rangeOffsets(tb,r){let acc=0,s=-1,e=-1,q='';for(const n of nodes(tb)){if(r.intersectsNode(n)){const a=n===r.startContainer?r.startOffset:0,b=n===r.endContainer?r.endOffset:n.length;if(b>a){if(s<0)s=acc+a;e=acc+b;q+=n.data.slice(a,b)}}acc+=n.length}if(s<0)return null;const lt=q.length-q.trimStart().length,rt=q.length-q.trimEnd().length;q=q.trim();if(!q)return null;return{start:s+lt,end:e-rt,quote:q}}
 function locate(text,m){if(m.view===view()&&text.slice(m.start,m.end)===m.quote)return[m.start,m.end];let best=-1,i=text.indexOf(m.quote);while(i>=0){if(best<0||Math.abs(i-m.start)<Math.abs(best-m.start))best=i;i=text.indexOf(m.quote,i+1)}return best<0?null:[best,best+m.quote.length]}
-function wrap(tb,s,e,id){let acc=0;for(const n of nodes(tb)){const ns=acc,ne=acc+n.length;acc=ne;if(ne<=s||ns>=e)continue;let t=n;const a=Math.max(s,ns)-ns,b=Math.min(e,ne)-ns;if(b<=a)continue;if(a>0)t=t.splitText(a);if(b-a<t.length)t.splitText(b-a);const mk=document.createElement('mark');mk.className='mk'+(id===active?' on':'');mk.dataset.m=id;t.parentNode.insertBefore(mk,t);mk.appendChild(t)}}
+function wrap(tb,s,e,id,cls){let acc=0;for(const n of nodes(tb)){const ns=acc,ne=acc+n.length;acc=ne;if(ne<=s||ns>=e)continue;let t=n;const a=Math.max(s,ns)-ns,b=Math.min(e,ne)-ns;if(b<=a)continue;if(a>0)t=t.splitText(a);if(b-a<t.length)t.splitText(b-a);const mk=document.createElement(cls?'span':'mark');mk.className=cls||'mk'+(id===active?' on':'');if(!cls)mk.dataset.m=id;t.parentNode.insertBefore(mk,t);mk.appendChild(t)}}
 /* ---- what changed: words of a proposal compared with the current text ----
    Removed words are drawn by CSS (attr), so they are not text: offsets and quotes of the marks stay the same. */
 let DIFF=true;
@@ -221,7 +242,8 @@ function showDiff(tb,r){const j=tb.dataset.src.slice(1),dn=panel.querySelector(`
       else{let s=k;while(s>0&&add.has(s-1)&&B[s-1].n===e.n&&!rm[s])s--;const x=e.n;x.splitText(e.b);const y=x.splitText(B[s].a),w=document.createElement('ins');w.className='ad';y.parentNode.insertBefore(w,y);w.appendChild(y);at=w;k=s}}
     if(rm[k]){if(!at)at=e.el||(e.a>0?e.n.splitText(e.a):e.n);at.parentNode.insertBefore(del(rm[k]),at)}}
 }
-function paintText(rid){for(const tb of panel.querySelectorAll(`.tb[data-r="${rid}"]`)){tb.innerHTML=fmt(srcText(rid,tb.dataset.src));if(tb.dataset.src!=='cur')showDiff(tb,ROWS[rid]);const text=plain(tb);for(const m of Object.values(M).filter(m=>m.row===rid&&m.src===tb.dataset.src).sort((a,b)=>a.at-b.at)){const p=locate(text,m);m.hidden=!p;if(p)wrap(tb,p[0],p[1],m.id)}}}
+function showSame(tb,list){const text=plain(tb).toLowerCase();for(const q of list){const s=q.toLowerCase();let i=text.indexOf(s);while(i>=0){wrap(tb,i,i+s.length,null,'sm');i=text.indexOf(s,i+s.length)}}}
+function paintText(rid){for(const tb of panel.querySelectorAll(`.tb[data-r="${rid}"]`)){tb.innerHTML=fmt(srcText(rid,tb.dataset.src));if(tb.dataset.src[0]==='a')showDiff(tb,ROWS[rid]);else if(ROWS[rid].places)showSame(tb,ROWS[rid].same||[]);const text=plain(tb);for(const m of Object.values(M).filter(m=>m.row===rid&&m.src===tb.dataset.src).sort((a,b)=>a.at-b.at)){const p=locate(text,m);m.hidden=!p;if(p)wrap(tb,p[0],p[1],m.id)}}}
 function syncMarks(rid){
   const box=$('mks-'+rid);if(!box)return;
   const list=Object.values(M).filter(m=>m.row===rid).sort((a,b)=>a.at-b.at);
@@ -230,7 +252,7 @@ function syncMarks(rid){
   if(!list.length)box.innerHTML='';
   for(const m of list){let el=box.querySelector(`.mi[data-m="${m.id}"]`);
     if(!el){box.insertAdjacentHTML('beforeend',`<div class="mi" data-m="${m.id}"><button class="mq" data-m="${m.id}"><i></i><span></span><em></em></button></div>`);el=box.lastElementChild}
-    el.querySelector('.mq i').textContent=srcName(m.src)+(m.hidden?' · not found in this view':'');
+    el.querySelector('.mq i').textContent=srcName(m.src,ROWS[m.row])+(m.hidden?' · not found in this view':'');
     el.querySelector('.mq span').textContent='“'+m.quote+'”';
     el.querySelector('.mq em').textContent=m.comment||'';
     el.classList.toggle('on',m.id===active);
@@ -280,7 +302,7 @@ nav.innerHTML=TABS.map(t=>`<button role="tab" data-id="${esc(t.id)}">${esc(t.nam
 nav.addEventListener('click',e=>{const b=e.target.closest('button');if(b){show(b.dataset.id);b.scrollIntoView({block:'nearest',inline:'nearest'})}});
 subs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.id)});
 panel.addEventListener('click',e=>{
-  const g=e.target.closest('.go');if(g){go(g.dataset.id);return}
+  const g=e.target.closest('.go');if(g){go(g.dataset.id,1);return}
   const acc=e.target.closest('.acc');if(acc){const id=acc.dataset.r,j=+acc.dataset.j,v=Object.assign({},S[id]);v.accepted=v.accepted===j?null:j;S[id]=v;paint(id);save(id);return}
   const mq=e.target.closest('.mq');if(mq){const id=mq.dataset.m,h=panel.querySelector(`mark.mk[data-m="${id}"]`);if(h){h.scrollIntoView({block:'center'});openPop(id)}return}
   const mk=e.target.closest('mark.mk');if(mk&&getSelection().isCollapsed){openPop(mk.dataset.m);return}

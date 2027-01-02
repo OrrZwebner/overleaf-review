@@ -83,6 +83,20 @@ def normalise(spec):
                 if r["layout"] not in ("columns", "figure"):
                     errs.append("%s: layout can only be 'columns' or 'figure'" % where)
                 row["layout"] = r["layout"]
+            # places: all spots of the paper that say the same thing, shown side by side above the row
+            for x in r.get("places", []):
+                if not x.get("where") or not str(x.get("text", "")).strip():
+                    errs.append("%s: every place needs where and text" % where)
+                if x.get("role", "stays") not in ("stays", "shorter", "goes"):
+                    errs.append("%s: role of a place is stays, shorter or goes" % where)
+            if r.get("places"):
+                row["places"] = r["places"]
+            if r.get("same"):  # repeated words, as they read on the page
+                row["same"] = r["same"]
+            if r.get("saves") is not None:  # lines saved by each proposal
+                if len(r["saves"]) != len(alts) or not all(x is None or isinstance(x, (int, float)) for x in r["saves"]):
+                    errs.append("%s: saves needs one number (or null) per proposal" % where)
+                row["saves"] = r["saves"]
             for x in r.get("figs", []):
                 if not re.fullmatch(r"[\w-]+(/[\w-]+)*\.(png|svg|jpg|webp)", str(x.get("src", ""))):
                     errs.append("%s: every figure needs a src such as figs/plot.png" % where)
